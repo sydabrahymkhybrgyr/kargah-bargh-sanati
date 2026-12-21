@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کارگاه برق صنعتی</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f172a'/><text x='50' y='70' font-size='62' text-anchor='middle' fill='%23f59e0b'>⚡</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b1220;--panel:#111a2e;--panel2:#1e293b;--border:#1e293b;--text:#e2e8f0;--muted:#64748b;--accent:#38bdf8;--ok:#16a34a;--warn:#dc2626;--grid:#1e293b;--shadow:0 6px 24px rgba(0,0,0,.35)}
+body.light{--bg:#eef2f7;--panel:#fff;--panel2:#e2e8f0;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--accent:#0284c7;--grid:#cbd5e1}
+body{font-family:Tahoma,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;font-size:12px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap;flex-shrink:0}
+.brand{font-weight:bold;font-size:14px;display:flex;align-items:center;gap:6px}
+.brand .bolt{font-size:18px;color:#f59e0b}
+.spacer{flex:1}
+.hbtn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;transition:all .15s}
+.hbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.xpbadge{background:var(--panel2);padding:4px 10px;border-radius:20px;font-size:10px;border:1px solid var(--border);white-space:nowrap}
+#app{display:grid;grid-template-columns:220px 1fr 280px;flex:1;min-height:0}
+aside{background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+#palette{border-left:1px solid var(--border);padding:8px}
+#rightPanel{border-right:1px solid var(--border);padding:0}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:8px;text-align:center;cursor:pointer;font-size:11px;border-bottom:2px solid transparent;color:var(--muted)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--panel2)}
+.tab-body{padding:8px;overflow-y:auto;flex:1}
+.pal-search{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 8px;font-family:inherit;font-size:11px;margin-bottom:8px}
+h4{font-size:10px;color:var(--muted);margin:10px 0 4px;font-weight:bold}
+.pal-item{padding:5px 7px;background:var(--panel2);margin-bottom:3px;cursor:pointer;border-radius:5px;font-size:10px;border:1px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:4px;transition:all .12s}
+.pal-item:hover{border-color:var(--accent);transform:translateX(-2px)}
+.pal-item.locked{opacity:.4;cursor:not-allowed}
+.pal-item .lv{font-size:8px;color:var(--muted)}
+.pal-item .tag{color:var(--muted);font-size:9px}
+#workspace{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);position:relative}
+.toolbar{display:flex;gap:6px;padding:6px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap;flex-shrink:0}
+#scrollArea{flex:1;overflow:hidden;position:relative;touch-action:none}
+#scrollArea.panning{cursor:grab}
+#scrollArea.panning:active{cursor:grabbing}
+#canvasWrap{position:absolute;left:0;top:0;width:3000px;height:2000px;background:radial-gradient(circle,var(--grid) 1px,transparent 1px) 0 0/20px 20px;transform-origin:0 0;will-change:transform}
+body.no-grid #canvasWrap{background-image:none}
+#wireLayer{position:absolute;inset:0;pointer-events:none;z-index:2;width:100%;height:100%}
+.comp{position:absolute;background:#1e293b;border:2px solid #334155;border-radius:6px;cursor:move;user-select:none;z-index:3;transition:box-shadow .15s;touch-action:none}
+.comp.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.3),var(--shadow)}
+.comp svg{width:100%;height:100%;display:block;pointer-events:none}
+.comp .tag{position:absolute;top:-15px;left:0;font-size:9px;color:#94a3b8;font-weight:bold;pointer-events:none;background:rgba(15,23,42,.7);padding:0 3px;border-radius:2px}
+body.hide-tags .comp .tag{display:none}
+.terminal{position:absolute;width:14px;height:14px;background:#475569;border-radius:50%;border:2px solid #94a3b8;cursor:pointer;z-index:10;transition:all .12s}
+.terminal:hover{background:var(--accent);transform:scale(1.2)}
+.terminal.sel{background:#f59e0b;border-color:#fbbf24;box-shadow:0 0 8px #f59e0b}
+button{background:#2563eb;color:#fff;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold;transition:all .15s}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.warn{background:var(--warn)}
+button.ok{background:var(--ok)}
+button.purple{background:#7c3aed}
+button.gray{background:#475569}
+button.sm{padding:4px 7px;font-size:10px}
+.panel-title{font-size:11px;color:var(--muted);font-weight:bold;padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:6px}
+.bom-table{width:100%;font-size:10px;border-collapse:collapse}
+.bom-table th,.bom-table td{text-align:right;padding:3px 4px;border-bottom:1px solid var(--border)}
+.bom-table th{color:var(--muted);font-weight:normal}
+.prop-row{margin-bottom:6px}
+.prop-row label{display:block;color:var(--muted);font-size:10px;margin-bottom:2px}
+.prop-row input,.prop-row select,.prop-row textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:5px 7px;font-family:inherit;font-size:11px}
+.status-bar{background:var(--panel);border-top:1px solid var(--border);padding:4px 8px;font-size:10px;color:var(--muted);flex-shrink:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;max-width:600px;width:94%;max-height:88vh;overflow:auto;color:var(--text);box-shadow:var(--shadow)}
+.modal-box h3{font-size:15px;margin-bottom:10px}
+.modal-box p{font-size:11px;color:var(--muted);margin:6px 0;line-height:1.7}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);font-size:11px;gap:8px}
+.set-row input[type=checkbox]{width:16px;height:16px;cursor:pointer}
+.set-row select,.set-row input[type=text],.set-row input[type=password]{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 7px;font-family:inherit;font-size:11px}
+.ach-item{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px}
+.ach-item.locked{opacity:.4}
+.ach-item .icon{font-size:22px}
+.ach-item .t{font-weight:bold;font-size:11px}
+.ach-item .d{font-size:10px;color:var(--muted)}
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:2000;align-items:center}
+.toast{background:#111a2e;color:#e2e8f0;border:1px solid var(--accent);padding:8px 14px;border-radius:20px;font-size:11px;box-shadow:var(--shadow);animation:tin .3s ease;max-width:92vw;text-align:center}
+.toast.out{opacity:0;transition:opacity .3s}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.log{font-size:10px;color:var(--muted);background:var(--bg);padding:6px;border-radius:5px;max-height:90px;overflow-y:auto;margin-top:8px;font-family:monospace}
+hr{border:none;border-top:1px solid var(--border);margin:10px 0}
+.ai-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:200px;max-height:calc(100vh - 340px)}
+.ai-msg{padding:8px 10px;border-radius:10px;font-size:11px;line-height:1.7;max-width:92%;word-wrap:break-word;white-space:pre-wrap}
+.ai-msg.user{background:#2563eb;color:#fff;align-self:flex-start;border-bottom-left-radius:3px}
+.ai-msg.bot{background:var(--panel2);align-self:flex-end;border-bottom-right-radius:3px}
+.ai-msg.bot.analyze{border-right:3px solid var(--accent)}
+.ai-msg.bot.warn{border-right:3px solid #f59e0b}
+.ai-msg.bot.err{border-right:3px solid #dc2626}
+.ai-msg.bot.ok{border-right:3px solid var(--ok)}
+.ai-input{display:flex;gap:4px;padding:8px;border-top:1px solid var(--border)}
+.ai-input input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:6px 8px;font-family:inherit;font-size:11px}
+.ai-actions{display:flex;gap:4px;padding:0 8px 8px;flex-wrap:wrap}
+.ai-active-badge{padding:4px 8px;background:var(--bg);border-bottom:1px solid var(--border);font-size:10px;color:var(--muted);text-align:center}
+.ai-active-badge b{color:var(--accent)}
+.tpl-item{padding:8px;border:1px solid var(--border);border-radius:6px;margin-bottom:5px;cursor:pointer;transition:all .12s}
+.tpl-item:hover{border-color:#7c3aed;background:var(--panel2)}
+.tpl-item .tt{font-weight:bold;font-size:11px;color:var(--text)}
+.tpl-item .td{font-size:10px;color:var(--muted);margin-top:2px}
+.lesson-item{padding:8px;border:1px solid var(--border);border-radius:6px;margin-bottom:5px;cursor:pointer}
+.lesson-item:hover{border-color:var(--accent);background:var(--panel2)}
+.lesson-item.done{opacity:.6;border-color:var(--ok)}
+.lesson-item .lt{font-weight:bold;font-size:11px;color:var(--text)}
+.lesson-item .ld{font-size:10px;color:var(--muted);margin-top:2px}
+.lesson-item .ll{font-size:9px;color:#f59e0b;margin-top:3px}
+#zoomControls{position:absolute;bottom:12px;left:12px;display:flex;gap:4px;background:var(--panel);padding:5px;border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow);z-index:100}
+#zoomControls button{width:30px;height:30px;padding:0;font-size:15px;line-height:1}
+#zoomPct{padding:0 8px;font-size:10px;display:flex;align-items:center;min-width:46px;justify-content:center;color:var(--muted)}
+#autosaveInfo{position:absolute;bottom:12px;right:12px;font-size:10px;color:var(--muted);background:var(--panel);padding:3px 8px;border-radius:12px;border:1px solid var(--border);z-index:100}
+#sdBadge{display:none;position:absolute;top:56px;right:12px;background:var(--panel);border:2px solid var(--border);padding:6px 12px;border-radius:8px;font-size:11px;z-index:100;box-shadow:var(--shadow)}
+#sdBadge b{color:var(--muted);font-weight:normal}
+#sdState{font-weight:bold}
+.ai-model-item{border:1px solid var(--border);border-radius:6px;padding:6px;margin-bottom:4px;font-size:10px}
+.ai-model-item.active{border-color:var(--ok);background:rgba(22,163,74,.08)}
+.ai-model-item .head{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.ai-model-item .actions{display:flex;gap:3px}
+.ai-model-item .meta{color:var(--muted);font-size:9px;margin-top:3px;word-break:break-all}
+.prof-edit{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.prof-av-edit{width:70px;height:70px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:36px;border:2px solid var(--border);flex-shrink:0}
+.prof-view{padding:10px}
+.prof-head{display:flex;gap:12px;align-items:center;padding:12px;background:var(--panel2);border-radius:10px;margin-bottom:12px}
+.prof-av{width:60px;height:60px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.prof-name{font-size:15px;font-weight:bold}
+.prof-bio{font-size:11px;color:var(--muted);margin-top:3px}
+.prof-contact{font-size:10px;color:var(--accent);margin-top:3px}
+.prof-proj{padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px}
+.prof-proj.pub{border-color:var(--ok);background:rgba(22,163,74,.05)}
+.pp-name{font-weight:bold;font-size:12px}
+.pp-desc{font-size:10px;color:var(--muted);margin:3px 0 6px}
+.lib-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.badge-pub{font-size:9px;background:var(--ok);color:#fff;padding:1px 5px;border-radius:3px;margin-right:4px}
+.badge-priv{font-size:9px;background:#64748b;color:#fff;padding:1px 5px;border-radius:3px;margin-right:4px}
+.mobile-toggle{display:none}
+@media(max-width:820px){
+  #app{grid-template-columns:1fr}
+  #palette,#rightPanel{position:absolute;top:0;bottom:0;width:260px;z-index:50;transition:transform .2s;box-shadow:var(--shadow)}
+  #palette{right:0;transform:translateX(100%)}
+  #palette.open{transform:translateX(0)}
+  #rightPanel{left:0;transform:translateX(-100%)}
+  #rightPanel.open{transform:translateX(0)}
+  .mobile-toggle{display:inline-block}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="bolt">⚡</span> کارگاه برق صنعتی</div>
+  <div class="spacer"></div>
+  <div class="xpbadge" id="xpText">0 XP</div>
+  <button class="hbtn" id="btnUndo" title="Ctrl+Z">↶</button>
+  <button class="hbtn" id="btnRedo" title="Ctrl+Y">↷</button>
+  <button class="hbtn" id="btnAch">🏆 <span id="achCount">0/0</span></button>
+  <button class="hbtn" id="btnProfile" title="پروفایل">👤</button>
+  <button class="hbtn" id="btnShare" title="اشتراک">🔗</button>
+  <button class="hbtn" id="btnFullscreen" title="Fullscreen">⛶</button>
+  <button class="hbtn" id="btnHelp">❓</button>
+  <button class="hbtn" id="btnSettings">⚙️</button>
+  <button class="hbtn" id="btnAdmin">🛠️</button>
+  <button class="hbtn mobile-toggle" id="btnPalMobile">🧰</button>
+  <button class="hbtn mobile-toggle" id="btnRightMobile">📋</button>
+</header>
+
+<div id="app">
+  <aside id="palette">
+    <input class="pal-search" id="palSearch" placeholder="🔍 جستجو...">
+    <div id="palList"></div>
+  </aside>
+  <main id="workspace">
+    <div class="toolbar">
+      <button class="purple" id="btnTemplates">📚 قالب‌ها</button>
+      <button class="purple" id="btnLessons">🎓 درس‌ها</button>
+      <button class="ok" id="btnCableCalc">🔌 محاسبه‌گر</button>
+      <button class="gray" id="btnSaveLib">💾 ذخیره در کتابخانه</button>
+      <button class="gray" id="exportPngBtn">🖼️ PNG</button>
+      <button class="gray" id="exportSvgBtn">📐 SVG</button>
+      <button class="gray" id="exportPdfBtn">📄 PDF</button>
+      <button class="gray" id="saveBtn">📥 فایل</button>
+      <button class="gray" id="loadBtn">📂 بازکردن</button>
+      <button class="warn" id="clearBtn">🗑️ پاک</button>
+    </div>
+    <div id="scrollArea"><div id="canvasWrap"><svg id="wireLayer"></svg></div></div>
+    <div id="zoomControls">
+      <button id="zoomOut">−</button>
+      <div id="zoomPct">100%</div>
+      <button id="zoomIn">+</button>
+      <button id="zoomFit" title="Fit">⛶</button>
+      <button id="zoomReset" title="Reset">⌂</button>
+    </div>
+    <div id="autosaveInfo">آماده</div>
+    <div id="sdBadge"><b>⭐ ستاره-مثلث:</b> <span id="sdState">—</span></div>
+    <div class="status-bar" id="statusBar">آماده — از قالب یا پالت شروع کن</div>
+  </main>
+  <aside id="rightPanel">
+    <div class="tabs">
+      <div class="tab active" data-tab="bom">📋 BOM</div>
+      <div class="tab" data-tab="props">⚙️ خصوصیات</div>
+      <div class="tab" data-tab="ai">🤖 AI</div>
+    </div>
+    <div class="tab-body" id="tabBom">
+      <div id="bomArea"></div>
+      <div class="panel-title" style="margin-top:12px">📝 کادر نقشه</div>
+      <div class="prop-row"><label>نام پروژه</label><input id="tbProject" value="پروژه جدید"></div>
+      <div class="prop-row"><label>طراح</label><input id="tbDesigner" value="—"></div>
+      <div class="prop-row"><label>تاریخ</label><input id="tbDate"></div>
+      <div class="prop-row"><label>استاندارد</label><input id="tbStd" value="IEC 60204-1"></div>
+      <div class="log" id="log">—</div>
+    </div>
+    <div class="tab-body" id="tabProps" style="display:none"><div id="propArea"></div></div>
+    <div class="tab-body" id="tabAi" style="display:none;padding:0;flex-direction:column">
+      <div class="ai-active-badge" id="aiActiveBadge">مدل فعال: <b>بدون مدل</b></div>
+      <div class="ai-msgs" id="aiMsgs"></div>
+      <div class="ai-actions">
+        <button class="sm ok" id="aiAnalyzeBtn">🔍 تحلیل</button>
+        <button class="sm gray" id="aiDetectBtn">🔎 تشخیص</button>
+        <button class="sm gray" id="aiClearBtn">🗑️</button>
+        <button class="sm gray" id="aiManageBtn">⚙️ مدل‌ها</button>
+      </div>
+      <div class="ai-input">
+        <input id="aiInput" placeholder="سوال بپرس...">
+        <button class="sm" id="aiSendBtn">ارسال</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Settings -->
+<div class="modal" id="settingsModal"><div class="modal-box">
+  <h3>⚙️ تنظیمات</h3>
+  <div class="set-row"><span>تم</span><select id="setTheme"><option value="dark">تیره</option><option value="light">روشن</option></select></div>
+  <div class="set-row"><span>صدای رویدادها</span><input type="checkbox" id="setSound"></div>
+  <div class="set-row"><span>چسبیدن به شبکه</span><input type="checkbox" id="setSnap"></div>
+  <div class="set-row"><span>نمایش کد قطعات</span><input type="checkbox" id="setShowTags"></div>
+  <div class="set-row"><span>نمایش شبکه</span><input type="checkbox" id="setGrid"></div>
+  <div class="set-row"><span>حالت آموزشی سطح‌بندی</span><input type="checkbox" id="setLeveled"></div>
+  <div class="set-row"><span>سطح فعلی</span><select id="setLevel"><option value="1">مبتدی</option><option value="2">متوسط</option><option value="3">پیشرفته</option></select></div>
+  <hr><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="warn" id="setReset">🔄 بازگشت به تنظیمات اولیه</button><button class="gray" id="setClose">بستن</button></div>
+</div></div>
+
+<!-- Profile & Library -->
+<div class="modal" id="profileModal"><div class="modal-box" style="max-width:720px">
+  <h3>👤 پروفایل و کتابخانه پروژه‌ها</h3>
+  <div class="prof-edit">
+    <div class="prof-av-edit" id="profAvEdit">⚡</div>
+    <div style="flex:1">
+      <div class="prop-row"><label>نام نمایشی</label><input id="profName" placeholder="مثلاً: علی محمدی"></div>
+      <div class="prop-row"><label>بیوگرافی کوتاه</label><input id="profBio" placeholder="مثلاً: تکنسین برق صنعتی"></div>
+      <div class="prop-row"><label>راه ارتباطی</label><input id="profContact" placeholder="ایمیل / شماره / تلگرام"></div>
+    </div>
+  </div>
+  <div class="prop-row"><label>آواتار</label>
+    <div style="display:flex;gap:4px;flex-wrap:wrap" id="avatarPicker">
+      <button class="sm" data-av="⚡">⚡</button><button class="sm" data-av="👨‍🔧">👨‍🔧</button><button class="sm" data-av="👷">👷</button>
+      <button class="sm" data-av="🛠️">🛠️</button><button class="sm" data-av="💡">💡</button><button class="sm" data-av="🔌">🔌</button>
+      <button class="sm" data-av="⚙️">⚙️</button><button class="sm" data-av="🎯">🎯</button><button class="sm" data-av="🧰">🧰</button>
+      <button class="sm" data-av="📐">📐</button><button class="sm" data-av="🔋">🔋</button><button class="sm" data-av="🏭">🏭</button>
+    </div>
+  </div>
+  <button class="ok" id="profSaveBtn">💾 ذخیره پروفایل</button>
+  <hr>
+  <h4>📁 پروژه‌های من (<span id="profProjCount">0</span>)</h4>
+  <button class="purple" id="profAddCurrent">➕ ذخیره پروژه فعلی در کتابخانه</button>
+  <div id="profProjects" style="margin-top:8px"></div>
+  <hr>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="purple" id="profShareBtn">🔗 اشتراک عمومی پروفایل</button>
+    <button class="gray" id="profImportBtn">📥 وارد کردن پروژه از JSON</button>
+    <button class="gray" id="profExportAll">📤 صادرات کل کتابخانه</button>
+    <button class="gray" id="profClose">بستن</button>
+  </div>
+</div></div>
+
+<!-- Public Profile View -->
+<div class="modal" id="publicProfileModal"><div class="modal-box" style="max-width:720px">
+  <h3>👤 پروفایل عمومی</h3>
+  <div id="publicProfileContent"></div>
+  <hr><button class="gray" id="publicProfClose">بستن</button>
+</div></div>
+
+<!-- Admin -->
+<div class="modal" id="adminModal"><div class="modal-box">
+  <h3>🛠️ پنل مدیریت</h3>
+  <div id="adminLogin">
+    <p>رمز پیش‌فرض: <b>admin123</b></p>
+    <div class="prop-row"><input type="password" id="adminPass" placeholder="رمز"></div>
+    <button class="ok" id="adminLoginBtn">ورود</button>
+  </div>
+  <div id="adminPanel" style="display:none">
+    <div class="set-row"><span>باز کردن همه سطح‌ها</span><input type="checkbox" id="admUnlock"></div>
+    <div class="prop-row"><label>رمز جدید مدیریت</label><input type="password" id="admNewPass"></div>
+    <button class="gray" id="admSavePass">🔑 تغییر رمز</button>
+    <button class="purple" id="admSave">✅ ذخیره</button>
+    <hr>
+    <div class="panel-title">🤖 مدل‌های هوش مصنوعی</div>
+    <p style="font-size:10px">مدل‌های AI را اضافه، تست و فعال کن.</p>
+    <div id="admAiList"></div>
+    <button class="sm purple" id="admAddAi">➕ افزودن مدل AI</button>
+    <div id="admAiForm" style="display:none;margin-top:8px;padding:8px;background:var(--bg);border-radius:6px;border:1px solid var(--border)">
+      <div class="prop-row"><label>پریست سریع</label><select id="admAiPreset"><option value="">— انتخاب —</option></select></div>
+      <div class="prop-row"><label>نام نمایشی</label><input id="admAiName"></div>
+      <div class="prop-row"><label>Endpoint</label><input id="admAiEndpoint"></div>
+      <div class="prop-row"><label>API Key</label><input id="admAiKey" type="password"></div>
+      <div class="prop-row"><label>Model</label><input id="admAiModel"></div>
+      <button class="sm ok" id="admAiSave">💾 ذخیره</button>
+      <button class="sm gray" id="admAiCancel">انصراف</button>
+    </div>
+    <hr>
+    <p>📂 آپلود پروژه JSON</p>
+    <input type="file" id="admFile" accept=".json">
+    <hr>
+    <p>📊 آمار: <span id="admStats"></span></p>
+    <button class="warn" id="admClearAll">🗑️ پاک کردن همه داده‌ها</button>
+    <button class="gray" id="admClose">بستن</button>
+  </div>
+</div></div>
+
+<!-- Achievements -->
+<div class="modal" id="achModal"><div class="modal-box">
+  <h3>🏆 دستاوردها</h3>
+  <div id="achList"></div>
+  <hr><button class="gray" id="achClose">بستن</button>
+</div></div>
+
+<!-- Help -->
+<div class="modal" id="helpModal"><div class="modal-box">
+  <h3>❓ راهنما</h3>
+  <p><b>شروع:</b> از «📚 قالب‌ها» استفاده کن یا از پالت قطعه اضافه کن.</p>
+  <p><b>سیم‌کشی:</b> روی یک ترمینال کلیک → ترمینال دوم.</p>
+  <p><b>ناوبری:</b> چرخ ماوس = Zoom، Space+درگ = Pan، روی موبایل دو انگشت.</p>
+  <p><b>پروفایل:</b> 👤 → نام، آواتار، بیو + کتابخانه پروژه‌ها.</p>
+  <p><b>ذخیره در کتابخانه:</b> نوار ابزار → «💾 ذخیره در کتابخانه» → نام و توضیح + عمومی/خصوصی.</p>
+  <p><b>اشتراک عمومی:</b> در پروفایل، روی «🔗 اشتراک عمومی پروفایل» بزن → لینک کپی می‌شود. هر کسی با آن لینک پروژه‌های عمومی تو را می‌بیند.</p>
+  <p><b>دریافت:</b> لینک را باز کن → پروفایل یا پروژه بارگذاری می‌شود.</p>
+  <p><b>قطعات:</b> منابع، قدرت و تبدیل، حفاظت، برق ساختمان، فرمان صنعتی، کنتاکتور، مصرف‌کننده، اندازه‌گیری.</p>
+  <p><b>استاندارد:</b> IEC 60617 (نمادها) | IEC 81346 (نام‌گذاری) | IEC 60204-1 (رنگ سیم).</p>
+  <hr><p><b>📱 ساخت APK:</b> <code>npm install @capacitor/core @capacitor/cli @capacitor/android</code> → <code>npx cap init</code> → <code>npx cap add android</code> → <code>npx cap open android</code></p>
+  <button class="gray" id="helpClose">بستن</button>
+</div></div>
+
+<!-- Templates -->
+<div class="modal" id="tplModal"><div class="modal-box"><h3>📚 قالب‌های آماده</h3><div id="tplList"></div><hr><button class="gray" id="tplClose">بستن</button></div></div>
+<!-- Lessons -->
+<div class="modal" id="lessonModal"><div class="modal-box"><h3>🎓 مسیر یادگیری</h3><div id="lessonList"></div><hr><button class="gray" id="lessonClose">بستن</button></div></div>
+<!-- Template desc -->
+<div class="modal" id="tplDescModal"><div class="modal-box"><h3 id="tplDescTitle"></h3><p id="tplDescBody"></p><button class="ok" id="tplDescLoad">بارگذاری</button><button class="gray" id="tplDescCancel">انصراف</button></div></div>
+<!-- Cable calc -->
+<div class="modal" id="cableCalcModal"><div class="modal-box">
+  <h3>🔌 محاسبه‌گر کابل و کلید</h3>
+  <div class="prop-row"><label>توان (وات)</label><input id="ccPower" type="number" value="3000"></div>
+  <div class="prop-row"><label>ولتاژ (ولت)</label><select id="ccVoltage"><option value="220">220</option><option value="230">230</option><option value="380">380</option><option value="400">400</option></select></div>
+  <div class="prop-row"><label>ضریب توان</label><input id="ccPF" type="number" value="0.85" step="0.05"></div>
+  <div class="prop-row"><label>فاز</label><select id="ccPhase"><option value="1">۱ فاز</option><option value="3">۳ فاز</option></select></div>
+  <button class="ok" id="ccCalc">محاسبه</button>
+  <div id="ccResult" style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;font-size:11px;line-height:1.9"></div>
+  <hr><button class="gray" id="ccClose">بستن</button>
+</div></div>
+
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   0) UTILS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const COLORS = { L1:'#a16207', L2:'#1f2937', L3:'#4b5563', N:'#1d4ed8', PE:'#16a34a' };
+const LV = { 1:'مبتدی', 2:'متوسط', 3:'پیشرفته' };
+const K = { SET:'k_set_v6', ADMIN:'k_adm_v6', ACH:'k_ach_v6', XP:'k_xp_v6', AIMODELS:'k_ai_models_v6', AIACTIVE:'k_ai_active_v6', AUTO:'k_auto_v6', PROFILE:'k_prof_v6', LIBRARY:'k_lib_v6' };
+const DEF_SET = { theme:'dark', sound:true, snap:false, showTags:true, showGrid:true, leveled:false, level:1 };
+
+function lsGet(k, def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:(typeof def==='object'&&def?Object.assign({},def,v):v); }catch{ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+function b64Enc(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64Dec(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s))); }
+
+let settings = lsGet(K.SET, DEF_SET);
+let adminState = lsGet(K.ADMIN, { password:'admin123', unlockAll:false });
+let achievements = lsGet(K.ACH, []);
+let xp = parseInt(localStorage.getItem(K.XP)||'0',10) || 0;
+let aiModels = lsGet(K.AIMODELS, []);
+let activeAiId = lsGet(K.AIACTIVE, null);
+let profile = lsGet(K.PROFILE, { name:'', avatar:'⚡', bio:'', contact:'' });
+let library = lsGet(K.LIBRARY, []);
+let adminLogged = false;
+let editingAiId = null;
+
+const AI_PRESETS = [
+  { name:'OpenAI GPT-4o-mini', provider:'OpenAI', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini' },
+  { name:'OpenAI GPT-4o', provider:'OpenAI', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o' },
+  { name:'OpenRouter GPT-4o-mini', provider:'OpenRouter', endpoint:'https://openrouter.ai/api/v1/chat/completions', model:'openai/gpt-4o-mini' },
+  { name:'Anthropic Claude 3.5', provider:'Anthropic', endpoint:'https://api.anthropic.com/v1/messages', model:'claude-3-5-sonnet-20241022' },
+  { name:'Groq Llama 3.3', provider:'Groq', endpoint:'https://api.groq.com/openai/v1/chat/completions', model:'llama-3.3-70b-versatile' },
+  { name:'DeepSeek Chat', provider:'DeepSeek', endpoint:'https://api.deepseek.com/v1/chat/completions', model:'deepseek-chat' },
+  { name:'Gemini 2.0 Flash', provider:'Gemini', endpoint:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model:'gemini-2.0-flash' }
+];
+
+/* =====================================================================
+   1) CATALOG (شامل ~45 قطعه)
+   ===================================================================== */
+function mkC(name, tag, w, h, conducts, terms, cat, lv, isLoad, opts){
+  opts = opts || {};
+  return {
+    cat, lv, name, tag, w, h, conducts, terminals: terms, isLoad, ...opts,
+    svg: s => {
+      const a = !!(s.energized||s.lit||s.running||s.on||(s.closed===true && conducts!=='always'));
+      const c = a ? '#22c55e' : '#94a3b8';
+      return '<rect x="3" y="3" width="'+(w-6)+'" height="'+(h-6)+'" fill="'+(a?'#14532d':'none')+'" stroke="'+c+'" stroke-width="2"/><text x="'+(w/2)+'" y="'+(h/2+4)+'" text-anchor="middle" fill="'+c+'" font-size="10" font-weight="bold">'+tag+'</text>';
+    }
+  };
+}
+
+const C = {
+  /* ---- منابع ---- */
+  L1:{cat:'source',lv:1,name:'فاز L1',tag:'L1',w:50,h:50,phase:'L1',source:true,terminals:[{id:'t',x:25,y:48}],svg:()=>'<circle cx="25" cy="25" r="20" fill="'+COLORS.L1+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">L1</text>'},
+  L2:{cat:'source',lv:2,name:'فاز L2',tag:'L2',w:50,h:50,phase:'L2',source:true,terminals:[{id:'t',x:25,y:48}],svg:()=>'<circle cx="25" cy="25" r="20" fill="'+COLORS.L2+'" stroke="#64748b" stroke-width="2"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">L2</text>'},
+  L3:{cat:'source',lv:2,name:'فاز L3',tag:'L3',w:50,h:50,phase:'L3',source:true,terminals:[{id:'t',x:25,y:48}],svg:()=>'<circle cx="25" cy="25" r="20" fill="'+COLORS.L3+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">L3</text>'},
+  N:{cat:'source',lv:1,name:'نول N',tag:'N',w:50,h:50,phase:'N',source:true,terminals:[{id:'t',x:25,y:48}],svg:()=>'<circle cx="25" cy="25" r="20" fill="'+COLORS.N+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">N</text>'},
+  PE:{cat:'source',lv:3,name:'ارت PE',tag:'PE',w:50,h:50,phase:'PE',source:true,terminals:[{id:'t',x:25,y:48}],svg:()=>'<circle cx="25" cy="25" r="20" fill="'+COLORS.PE+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">PE</text>'},
+
+  /* ---- قدرت و تبدیل ---- */
+  TR:mkC('ترانسفورماتور','TR',110,70,'always',[{id:'a',x:8,y:35},{id:'b',x:102,y:35}],'power',2),
+  UZ:mkC('اینورتر VFD','UZ',110,80,'always',[{id:'a',x:8,y:15},{id:'b',x:8,y:35},{id:'c',x:8,y:55},{id:'u',x:102,y:20},{id:'v',x:102,y:40},{id:'w',x:102,y:60}],'power',3),
+  UR:mkC('رکتیفایر','UR',90,60,'always',[{id:'in1',x:8,y:20},{id:'in2',x:8,y:40},{id:'p',x:82,y:20},{id:'n',x:82,y:40}],'power',3),
+  C1:mkC('خازن','C',70,50,'always',[{id:'a',x:8,y:25},{id:'b',x:62,y:25}],'power',2),
+  G:mkC('ژنراتور','G',90,70,'always',[{id:'a',x:8,y:35},{id:'b',x:82,y:35}],'power',3),
+
+  /* ---- حفاظت ---- */
+  F1:mkC('فیوز','F1',80,40,'always',[{id:'a',x:8,y:20},{id:'b',x:72,y:20}],'prot',1),
+  Q1:mkC('کلید مینیاتوری','Q1',90,45,'switch',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'prot',2),
+  Q3:mkC('کلید MCCB','Q3',100,55,'switch',[{id:'a',x:8,y:27},{id:'b',x:92,y:27}],'prot',3),
+  RCD:mkC('کلید جانبی RCD','Q2',110,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:102,y:25}],'prot',3),
+  SPD:mkC('برقگیر SPD','F3',90,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'prot',3),
+  F2:mkC('بی‌متال','F2',90,50,'overload',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'prot',2),
+  MPCB:mkC('کلید حرارتی-مغناطیسی MPCB','Q4',110,60,'overload',[{id:'a',x:8,y:30},{id:'b',x:102,y:30}],'prot',3),
+
+  /* ---- برق ساختمان ---- */
+  SW1:{cat:'building',lv:1,name:'سوئیچ یک‌کلید',tag:'S1',w:80,h:45,conducts:'switch',terminals:[{id:'a',x:8,y:22},{id:'b',x:72,y:22}],svg:s=>'<line x1="10" y1="22" x2="30" y2="22" stroke="#94a3b8" stroke-width="2"/><line x1="50" y1="22" x2="70" y2="22" stroke="#94a3b8" stroke-width="2"/><line x1="30" y1="22" x2="'+(s.closed===false?'42':'50')+'" y2="'+(s.closed===false?'32':'22')+'" stroke="#22c55e" stroke-width="2.5"/>'+(s.closed===false?'<line x1="42" y1="32" x2="50" y2="22" stroke="#64748b" stroke-width="2.5"/>':'')+'<line x1="40" y1="14" x2="40" y2="6" stroke="#f59e0b" stroke-width="2"/><line x1="34" y1="6" x2="46" y2="6" stroke="#f59e0b" stroke-width="2"/>'},
+  SW2WAY:{cat:'building',lv:2,name:'کلید تبدیل',tag:'S1',w:100,h:70,conducts:'switch2way',terminals:[{id:'com',x:15,y:35},{id:'a',x:85,y:15},{id:'b',x:85,y:55}],svg:s=>'<line x1="15" y1="35" x2="35" y2="35" stroke="#94a3b8" stroke-width="2"/><line x1="35" y1="35" x2="75" y2="'+(s.pos===1?55:15)+'" stroke="#22c55e" stroke-width="2.5"/><circle cx="15" cy="35" r="3" fill="#94a3b8"/><circle cx="85" cy="15" r="4" fill="'+(s.pos===0?'#22c55e':'#475569')+'"/><circle cx="85" cy="55" r="4" fill="'+(s.pos===1?'#22c55e':'#475569')+'"/>'},
+  SW3WAY:{cat:'building',lv:3,name:'کلید میانی ۳way',tag:'S2',w:110,h:90,conducts:'switch3way',terminals:[{id:'l1',x:8,y:20},{id:'l2',x:8,y:70},{id:'l1p',x:102,y:20},{id:'l2p',x:102,y:70}],svg:s=>{const p=s.pos===1; return '<rect x="15" y="10" width="80" height="70" rx="6" fill="none" stroke="#94a3b8" stroke-width="2"/><line x1="8" y1="20" x2="30" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="8" y1="70" x2="30" y2="70" stroke="#94a3b8" stroke-width="2"/><line x1="80" y1="20" x2="102" y2="20" stroke="#94a3b8" stroke-width="2"/><line x1="80" y1="70" x2="102" y2="70" stroke="#94a3b8" stroke-width="2"/><line x1="30" y1="20" x2="80" y2="'+(p?70:20)+'" stroke="#22c55e" stroke-width="2.5"/><line x1="30" y1="70" x2="80" y2="'+(p?20:70)+'" stroke="#22c55e" stroke-width="2.5"/>';}},
+  SOCKET:{cat:'building',lv:1,name:'پریز ۱فاز',tag:'X1',w:70,h:70,isLoad:'socket',terminals:[{id:'L',x:15,y:12},{id:'N',x:35,y:12},{id:'PE',x:55,y:12}],svg:s=>'<rect x="8" y="20" width="54" height="42" rx="4" fill="'+(s.on?'#14532d':'#1e293b')+'" stroke="'+(s.on?'#22c55e':'#94a3b8')+'" stroke-width="2"/><circle cx="25" cy="40" r="4" fill="#94a3b8"/><circle cx="45" cy="40" r="4" fill="#94a3b8"/><line x1="35" y1="42" x2="35" y2="55" stroke="#94a3b8" stroke-width="2"/>'},
+  SOCKET3:mkC('پریز ۳فاز','X2',90,80,'always',[{id:'L1',x:10,y:12},{id:'L2',x:30,y:12},{id:'L3',x:50,y:12},{id:'N',x:70,y:12}],'building',3,'socket3p'),
+  H1:{cat:'building',lv:1,name:'لامپ',tag:'H1',w:55,h:80,isLoad:'lamp',terminals:[{id:'a',x:27,y:10},{id:'b',x:27,y:70}],svg:s=>'<circle cx="27" cy="35" r="18" fill="'+(s.lit?'#facc15':'#1e293b')+'" stroke="#94a3b8" stroke-width="2"/><line x1="17" y1="25" x2="37" y2="45" stroke="#94a3b8" stroke-width="1.5"/><line x1="37" y1="25" x2="17" y2="45" stroke="#94a3b8" stroke-width="1.5"/>'},
+  DIMMER:mkC('دیمر','S3',80,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:72,y:25}],'building',2),
+
+  /* ---- فرمان صنعتی ---- */
+  S1:mkC('شاسی استارت NO','S1',100,50,'momentaryNO',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',1,null,{momentary:true}),
+  S2:mkC('شاسی استاپ NC','S2',100,50,'momentaryNC',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',1,null,{momentary:true}),
+  S3:mkC('استاپ اضطراری','S3',100,50,'momentaryNC',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',3,null,{momentary:true}),
+  S4:mkC('سلکتور ۲حالته','S4',90,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'control',2),
+  S4B:mkC('سلکتور ۳حالته','S4B',110,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:102,y:30}],'control',3),
+  SQ:mkC('سنسور حدی','SQ',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+  BP:mkC('کلید فشاری','BP',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+  SL:mkC('کلید شناور','SL',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+  BT:mkC('ترموستات','BT',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+  B2:mkC('فتوسل','B2',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+  SN:mkC('سنسور مجاورتی','SN',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',3),
+  PIR:mkC('سنسور حرکتی','B1',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
+
+  /* ---- کنتاکتور و تایمر ---- */
+  KM1:{cat:'contactor',lv:1,name:'ببین کنتاکتور',tag:'KM1',w:100,h:60,isCoil:true,terminals:[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],svg:s=>'<rect x="15" y="15" width="70" height="30" fill="none" stroke="'+(s.energized?'#22c55e':'#94a3b8')+'" stroke-width="2"/><text x="50" y="35" text-anchor="middle" fill="'+(s.energized?'#22c55e':'#94a3b8')+'" font-size="11" font-weight="bold">'+(s.energized?'⚡':'A1-A2')+'</text>'},
+  K_MAIN:mkC('کنتاکت اصلی','KM1.1',90,45,'auxNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',2,null,{refTag:'KM1'}),
+  K_AUXNO:mkC('کنتاکت کمکی NO','KM1.2',90,45,'auxNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',1,null,{refTag:'KM1'}),
+  K_AUXNC:mkC('کنتاکت کمکی NC','KM1.3',90,45,'auxNC',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',2,null,{refTag:'KM1'}),
+  KT:mkC('ببین تایمر','KT1',100,60,'always',[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],'contactor',3,null,{isCoil:true,isTimer:true,delayMs:1500}),
+  KT_NO:mkC('کنتاکت تایمر NO','KT1.1',90,45,'timerNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
+  KT_NC:mkC('کنتاکت تایمر NC','KT1.2',90,45,'timerNC',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
+
+  /* ---- مصرف‌کننده ---- */
+  M1:{cat:'load',lv:2,name:'موتور ۳فاز',tag:'M1',w:110,h:90,isLoad:'motor3p',terminals:[{id:'u',x:20,y:10},{id:'v',x:55,y:10},{id:'w',x:90,y:10}],svg:s=>'<circle cx="55" cy="50" r="30" fill="'+(s.running?'#16a34a':'#1e293b')+'" stroke="'+(s.running?'#22c55e':'#94a3b8')+'" stroke-width="2"/><text x="55" y="56" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">M</text><text x="55" y="73" text-anchor="middle" fill="#64748b" font-size="9">3~</text>'},
+  M2:{cat:'load',lv:2,name:'موتور ۱فاز',tag:'M2',w:90,h:90,isLoad:'motor1p',terminals:[{id:'a',x:20,y:10},{id:'b',x:70,y:10}],svg:s=>'<circle cx="45" cy="50" r="28" fill="'+(s.running?'#16a34a':'#1e293b')+'" stroke="'+(s.running?'#22c55e':'#94a3b8')+'" stroke-width="2"/><text x="45" y="56" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">M</text><text x="45" y="73" text-anchor="middle" fill="#64748b" font-size="9">1~</text>'},
+  HEATER:mkC('المنت گرمایی','E1',80,60,'always',[{id:'a',x:15,y:10},{id:'b',x:65,y:10}],'load',2,'heater'),
+  YV:mkC('شیر برقی','YV',90,60,'always',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'load',3,'solenoid'),
+  HA:mkC('بوق/آژیر','HA',70,60,'always',[{id:'a',x:8,y:30},{id:'b',x:62,y:30}],'load',2,'buzzer'),
+  FAN:mkC('فن','M3',80,80,'always',[{id:'a',x:8,y:15},{id:'b',x:72,y:15}],'load',2,'fan'),
+
+  /* ---- اندازه‌گیری ---- */
+  PA:mkC('آمپرمتر','PA',80,60,'always',[{id:'a',x:8,y:30},{id:'b',x:72,y:30}],'measure',2),
+  PV:mkC('ولت‌متر','PV',80,60,'always',[{id:'a',x:8,y:30},{id:'b',x:72,y:30}],'measure',2),
+  PI:mkC('کنتور انرژی','PI',90,70,'always',[{id:'a',x:8,y:35},{id:'b',x:82,y:35}],'measure',3),
+  TA:mkC('ترانس جریان CT','TA',80,60,'always',[{id:'a',x:8,y:30},{id:'b',x:72,y:30}],'measure',3),
+
+  /* ---- متفرقه ---- */
+  X1:mkC('ترمینال بلوک','X1',90,50,'always',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'misc',1)
+};
+
+const CATS = {
+  source:'🔌 منابع',
+  power:'⚡ قدرت و تبدیل',
+  prot:'🛡️ حفاظت',
+  building:'🏠 برق ساختمان',
+  control:'🎛️ فرمان صنعتی',
+  contactor:'⚡ کنتاکتور و تایمر',
+  load:'💡 مصرف‌کننده',
+  measure:'📊 اندازه‌گیری',
+  misc:'🔧 متفرقه'
+};
+
+/* =====================================================================
+   2) ACHIEVEMENTS + SOUNDS
+   ===================================================================== */
+const ACH = [
+  {id:'first_comp',icon:'🔩',t:'اولین قطعه',d:'اولین قطعه را گذاشتی'},
+  {id:'first_wire',icon:'🔗',t:'اولین سیم',d:'اولین اتصال را برقرار کردی'},
+  {id:'lamp_on',icon:'💡',t:'نورافکن',d:'لامپ را روشن کردی'},
+  {id:'coil_on',icon:'⚡',t:'میدان مغناطیسی',d:'کنتاکتور را جذب کردی'},
+  {id:'motor_on',icon:'⚙️',t:'موتور روشن',d:'موتور را راه‌اندازی کردی'},
+  {id:'socket_on',icon:'🔌',t:'برق‌رسانی',d:'پریز را فعال کردی'},
+  {id:'timer_used',icon:'⏱️',t:'زمان‌سنج',d:'از تایمر استفاده کردی'},
+  {id:'2way_used',icon:'🪜',t:'کلید تبدیل',d:'مدار راه‌پله را بستی'},
+  {id:'export_png',icon:'🖼️',t:'طراح حرفه‌ای',d:'خروجی PNG گرفتی'},
+  {id:'save_project',icon:'💾',t:'پروژه‌ساز',d:'پروژه را ذخیره کردی'},
+  {id:'template_used',icon:'📚',t:'شروع‌گر',d:'یک قالب بارگذاری کردی'},
+  {id:'ai_used',icon:'🤖',t:'هم‌صحبت AI',d:'با دستیار صحبت کردی'},
+  {id:'star_delta',icon:'⭐',t:'ستاره-مثلث',d:'مدار ستاره-مثلث را ساختی'},
+  {id:'pdf_export',icon:'📄',t:'چاپگر',d:'خروجی PDF گرفتی'},
+  {id:'share_used',icon:'🔗',t:'اشتراک‌گذار',d:'لینک را کپی کردی'},
+  {id:'cable_calc',icon:'🔌',t:'محاسب',d:'از محاسبه‌گر استفاده کردی'},
+  {id:'lib_saved',icon:'📚',t:'کتابخانه‌ساز',d:'پروژه‌ای در کتابخانه ذخیره کردی'},
+  {id:'prof_saved',icon:'👤',t:'پروفایل‌ساز',d:'پروفایل خود را ذخیره کردی'},
+  {id:'public_shared',icon:'🌐',t:'منتشرکننده',d:'پروفایل عمومی را به اشتراک گذاشتی'}
+];
+
+function xpName(){ return xp>=800?'استاد':xp>=400?'تکنسین':xp>=150?'شاگرد':'تازه‌کار'; }
+function updHeader(){ $('xpText').textContent=xp+' XP — '+xpName(); $('achCount').textContent=achievements.length+'/'+ACH.length; }
+function addXP(n){ const b=xpName(); xp+=n; localStorage.setItem(K.XP,xp); updHeader(); if(xpName()!==b) toast('سطح جدید: '+xpName()+' 🎉','🏅'); }
+function unlock(id){ if(achievements.includes(id)) return; const a=ACH.find(x=>x.id===id); if(!a) return; achievements.push(id); lsSet(K.ACH,achievements); updHeader(); toast('دستاورد: '+a.t,'✨'); addXP(10); soundRelay(); }
+function toast(msg,icon='✨'){ const x=document.createElement('div'); x.className='toast'; x.innerHTML='<span>'+icon+'</span> '+msg; $('toasts').appendChild(x); setTimeout(()=>{x.classList.add('out'); setTimeout(()=>x.remove(),300);},2600); }
+
+let ac=null;
+function getAC(){ if(!ac) try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch{} return ac; }
+function soundClick(){ if(!settings.sound) return; try{ const ctx=getAC(); if(!ctx) return; const tt=ctx.currentTime; const b=ctx.createBuffer(1,ctx.sampleRate*0.015,ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.15)); const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); g.gain.value=0.12; s.connect(g).connect(ctx.destination); s.start(tt); }catch{} }
+function soundContactor(){ if(!settings.sound) return; try{ const ctx=getAC(); if(!ctx) return; const tt=ctx.currentTime; const b=ctx.createBuffer(1,ctx.sampleRate*0.02,ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.2)); const s=ctx.createBufferSource(); s.buffer=b; const g1=ctx.createGain(); g1.gain.value=0.3; s.connect(g1).connect(ctx.destination); s.start(tt); const o=ctx.createOscillator(); o.frequency.setValueAtTime(90,tt); o.frequency.exponentialRampToValueAtTime(50,tt+0.06); const g2=ctx.createGain(); g2.gain.setValueAtTime(0.25,tt); g2.gain.exponentialRampToValueAtTime(0.001,tt+0.1); o.connect(g2).connect(ctx.destination); o.start(tt); o.stop(tt+0.15); }catch{} }
+function soundRelay(){ if(!settings.sound) return; try{ const ctx=getAC(); if(!ctx) return; const tt=ctx.currentTime; const b=ctx.createBuffer(1,ctx.sampleRate*0.012,ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.1)); const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); g.gain.value=0.22; s.connect(g).connect(ctx.destination); s.start(tt); }catch{} }
+function soundDing(){ if(!settings.sound) return; try{ const ctx=getAC(); if(!ctx) return; const tt=ctx.currentTime; const o=ctx.createOscillator(); o.frequency.value=800; o.type='sine'; const g=ctx.createGain(); g.gain.setValueAtTime(0.06,tt); g.gain.exponentialRampToValueAtTime(0.001,tt+0.3); o.connect(g).connect(ctx.destination); o.start(tt); o.stop(tt+0.35); }catch{} }
+
+/* =====================================================================
+   3) STATE + HISTORY
+   ===================================================================== */
+let comps=[], wires=[], nextId=1, selTerm=null, selComp=null, drag=null;
+let timerScheduled={}, timerDone={}, prevStates={};
+let history=[], histIdx=-1;
+let view={ zoom:1, panX:0, panY:0 };
+let panState={ active:false };
+let activeLesson=null;
+
+const canvasWrap=$('canvasWrap'), wireLayer=$('wireLayer'), statusBar=$('statusBar'), logEl=$('log'), scrollArea=$('scrollArea');
+function log(m){ logEl.innerHTML='['+new Date().toLocaleTimeString('fa-IR')+'] '+m+'<br>'+logEl.innerHTML; }
+function setStatus(m){ statusBar.textContent=m; }
+function snapshot(){ return JSON.stringify({ comps:comps.map(c=>({id:c.id,key:c.key,x:c.x,y:c.y,tag:c.tag,refTag:c.refTag,state:{...c.state},delayMs:c.delayMs})), wires:wires.map(w=>({...w})), nextId }); }
+function pushHistory(){ const s=snapshot(); if(history[histIdx]===s) return; history=history.slice(0,histIdx+1); history.push(s); if(history.length>60) history.shift(); histIdx=history.length-1; scheduleSave(); }
+function restore(s){ const d=JSON.parse(s); clearAll(false); (d.comps||[]).forEach(cd=>{ const c=addComp(cd.key,cd.x,cd.y,cd.tag,false); if(!c) return; c.id=cd.id; c.refTag=cd.refTag; c.state=cd.state||{}; c.delayMs=cd.delayMs; updateCompSVG(c); }); wires=(d.wires||[]).map(w=>({...w})); nextId=d.nextId||1; redrawWires(); runSim(); updateBOM(); renderProps(); }
+function undo(){ if(histIdx>0){ histIdx--; restore(history[histIdx]); } }
+function redo(){ if(histIdx<history.length-1){ histIdx++; restore(history[histIdx]); } }
+
+/* =====================================================================
+   4) VIEW
+   ===================================================================== */
+function applyView(){ canvasWrap.style.transform='translate('+view.panX+'px,'+view.panY+'px) scale('+view.zoom+')'; $('zoomPct').textContent=Math.round(view.zoom*100)+'%'; }
+function viewCenter(){ return { x:(scrollArea.clientWidth/2-view.panX)/view.zoom, y:(scrollArea.clientHeight/2-view.panY)/view.zoom }; }
+function fitToScreen(){ if(!comps.length){ view.zoom=1; view.panX=0; view.panY=0; applyView(); return; } let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity; comps.forEach(c=>{ minX=Math.min(minX,c.x); minY=Math.min(minY,c.y); maxX=Math.max(maxX,c.x+c.def.w); maxY=Math.max(maxY,c.y+c.def.h); }); const pad=80,sw=scrollArea.clientWidth,sh=scrollArea.clientHeight,bw=maxX-minX+pad*2,bh=maxY-minY+pad*2; view.zoom=Math.min(sw/bw,sh/bh,1.5); view.panX=(sw-(maxX-minX)*view.zoom)/2-minX*view.zoom; view.panY=(sh-(maxY-minY)*view.zoom)/2-minY*view.zoom; applyView(); }
+function resetView(){ view.zoom=1; view.panX=0; view.panY=0; applyView(); }
+function zoomAt(factor,sx,sy){ if(sx===undefined){ sx=scrollArea.clientWidth/2; sy=scrollArea.clientHeight/2; } const cx=(sx-view.panX)/view.zoom,cy=(sy-view.panY)/view.zoom; const nz=Math.max(0.25,Math.min(3,view.zoom*factor)); view.zoom=nz; view.panX=sx-cx*nz; view.panY=sy-cy*nz; applyView(); }
+scrollArea.addEventListener('wheel',e=>{ e.preventDefault(); const r=scrollArea.getBoundingClientRect(); zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+$('zoomIn').onclick=()=>zoomAt(1.25); $('zoomOut').onclick=()=>zoomAt(1/1.25); $('zoomFit').onclick=fitToScreen; $('zoomReset').onclick=resetView;
+
+let pinch={active:false,d0:0,z0:1};
+scrollArea.addEventListener('touchstart',e=>{ if(e.touches.length===2){ const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY; pinch={active:true,d0:Math.hypot(dx,dy),z0:view.zoom}; e.preventDefault(); } },{passive:false});
+scrollArea.addEventListener('touchmove',e=>{ if(pinch.active && e.touches.length===2){ const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY; const d=Math.hypot(dx,dy); const mx=(e.touches[0].clientX+e.touches[1].clientX)/2; const my=(e.touches[0].clientY+e.touches[1].clientY)/2; const r=scrollArea.getBoundingClientRect(); zoomAt(d/pinch.d0*1/pinch.z0*view.zoom,mx-r.left,my-r.top); pinch.d0=d; pinch.z0=view.zoom; e.preventDefault(); } },{passive:false});
+scrollArea.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch.active=false; });
+
+let spaceDown=false;
+document.addEventListener('keydown',e=>{ if(e.code==='Space' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){ spaceDown=true; e.preventDefault(); } });
+document.addEventListener('keyup',e=>{ if(e.code==='Space') spaceDown=false; });
+scrollArea.addEventListener('pointerdown',e=>{ if(e.button===1||spaceDown){ panState={active:true,sx:e.clientX,sy:e.clientY,px:view.panX,py:view.panY}; scrollArea.classList.add('panning'); e.preventDefault(); } });
+document.addEventListener('pointermove',e=>{ if(panState.active){ view.panX=panState.px+(e.clientX-panState.sx); view.panY=panState.py+(e.clientY-panState.sy); applyView(); } });
+document.addEventListener('pointerup',()=>{ if(panState.active){ panState.active=false; scrollArea.classList.remove('panning'); } });
+
+/* =====================================================================
+   5) PALETTE
+   ===================================================================== */
+let palFilter='';
+function buildPalette(){
+  const pal=$('palList'); pal.innerHTML='';
+  const eff=adminState.unlockAll?99:(settings.leveled?settings.level:99);
+  const f=palFilter.trim().toLowerCase();
+  for(const cat in CATS){
+    const list=Object.keys(C).filter(k=>C[k].cat===cat && (!f || C[k].name.toLowerCase().includes(f) || C[k].tag.toLowerCase().includes(f) || k.toLowerCase().includes(f)));
+    if(!list.length) continue;
+    const h=document.createElement('h4'); h.textContent=CATS[cat]; pal.appendChild(h);
+    list.forEach(key=>{
+      const c=C[key]; const locked=(c.lv||1)>eff;
+      const el=document.createElement('div');
+      el.className='pal-item'+(locked?' locked':'');
+      el.innerHTML='<span>'+c.name+'</span><span style="display:flex;gap:4px;align-items:center"><span class="lv">'+LV[c.lv]+'</span><span class="tag">'+c.tag+'</span></span>';
+      el.onclick=()=>{
+        if(locked){ toast('در سطح بالاتر است','🔒'); return; }
+        const vc=viewCenter();
+        addComp(key, vc.x-c.w/2+(Math.random()-0.5)*40, vc.y-c.h/2+(Math.random()-0.5)*40);
+        setStatus('اضافه شد: '+c.name); unlock('first_comp'); addXP(1); soundClick();
+      };
+      pal.appendChild(el);
+    });
+  }
+}
+
+/* =====================================================================
+   6) COMPONENT MANAGEMENT
+   ===================================================================== */
+function addComp(key,x,y,overrideTag,save=true){
+  const def=C[key]; if(!def) return null;
+  const id=nextId++;
+  const comp={ id, key, def, x, y, tag:overrideTag||def.tag, state:{}, terminals:{}, refTag:def.refTag };
+  if(def.conducts==='switch2way') comp.state.pos=0;
+  if(def.conducts==='switch3way') comp.state.pos=0;
+  if(def.conducts==='switch') comp.state.closed=true;
+  if(def.isTimer) comp.delayMs=def.delayMs||1500;
+
+  const el=document.createElement('div');
+  el.className='comp';
+  el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+def.w+'px;height:'+def.h+'px';
+  el.dataset.id=id;
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+def.w+' '+def.h);
+  svg.innerHTML=def.svg(comp.state);
+  el.appendChild(svg); comp.svgEl=svg;
+  const tagEl=document.createElement('div'); tagEl.className='tag'; tagEl.textContent=comp.tag;
+  el.appendChild(tagEl); comp.tagEl=tagEl;
+
+  def.terminals.forEach(t=>{
+    const term=document.createElement('div');
+    term.className='terminal';
+    term.style.left=(t.x-7)+'px'; term.style.top=(t.y-7)+'px';
+    term.onpointerdown=e=>e.stopPropagation();
+    term.onclick=e=>{ e.stopPropagation(); clickTerminal(comp,t.id); };
+    el.appendChild(term);
+    comp.terminals[t.id]={ el:term, x:x+t.x, y:y+t.y };
+  });
+
+  el.onpointerdown=e=>{
+    if(e.target.classList.contains('terminal')) return;
+    if(e.button===1||e.button===2||spaceDown) return;
+    if(def.momentary){ comp.state.pressed=true; updateCompSVG(comp); runSim(); }
+    drag={ comp, sx:e.clientX, sy:e.clientY, ox:comp.x, oy:comp.y };
+    try{ el.setPointerCapture(e.pointerId); }catch{}
+    e.preventDefault();
+  };
+  el.onclick=e=>{
+    if(e.target.classList.contains('terminal')) return;
+    if(def.conducts==='switch2way'||def.conducts==='switch3way'){ comp.state.pos=comp.state.pos===1?0:1; updateCompSVG(comp); runSim(); soundClick(); pushHistory(); }
+    else if(def.conducts==='switch' && !def.isTimer){ comp.state.closed=!(comp.state.closed!==false); updateCompSVG(comp); runSim(); soundClick(); pushHistory(); }
+    selectComp(comp);
+  };
+  el.oncontextmenu=e=>{ e.preventDefault(); deleteComp(comp); };
+
+  canvasWrap.appendChild(el); comp.el=el; comps.push(comp);
+  redrawWires(); runSim(); updateBOM();
+  if(save) pushHistory();
+  return comp;
+}
+function updateCompSVG(c){ c.svgEl.innerHTML=c.def.svg(c.state); }
+function selectComp(c){ if(selComp) selComp.el.classList.remove('selected'); selComp=c; if(c) c.el.classList.add('selected'); renderProps(); if(c) switchTab('props'); }
+function deleteComp(c){ if(c.def.isTimer && timerScheduled[c.tag]){ clearTimeout(timerScheduled[c.tag]); delete timerScheduled[c.tag]; delete timerDone[c.tag]; } for(let i=wires.length-1;i>=0;i--) if(wires[i].from.cid===c.id||wires[i].to.cid===c.id) wires.splice(i,1); c.el.remove(); const idx=comps.indexOf(c); if(idx>=0) comps.splice(idx,1); if(selComp===c) selComp=null; redrawWires(); runSim(); updateBOM(); renderProps(); pushHistory(); }
+function duplicateComp(c){ if(!c) return; const copy=addComp(c.key,c.x+40,c.y+40,c.tag+'_copy'); if(!copy) return; copy.state=JSON.parse(JSON.stringify(c.state)); copy.refTag=c.refTag; copy.delayMs=c.delayMs; updateCompSVG(copy); runSim(); pushHistory(); }
+
+document.addEventListener('pointermove',e=>{ if(!drag) return; const c=drag.comp; c.x=drag.ox+(e.clientX-drag.sx)/view.zoom; c.y=drag.oy+(e.clientY-drag.sy)/view.zoom; c.el.style.left=c.x+'px'; c.el.style.top=c.y+'px'; c.def.terminals.forEach(t=>{ c.terminals[t.id].x=c.x+t.x; c.terminals[t.id].y=c.y+t.y; }); redrawWires(); });
+document.addEventListener('pointerup',()=>{ if(drag && settings.snap){ const c=drag.comp; c.x=Math.round(c.x/20)*20; c.y=Math.round(c.y/20)*20; c.el.style.left=c.x+'px'; c.el.style.top=c.y+'px'; c.def.terminals.forEach(t=>{ c.terminals[t.id].x=c.x+t.x; c.terminals[t.id].y=c.y+t.y; }); redrawWires(); } const wasDrag=!!drag; drag=null; let changed=false; comps.forEach(c=>{ if(c.def.momentary && c.state.pressed){ c.state.pressed=false; updateCompSVG(c); changed=true; } }); if(changed) runSim(); if(wasDrag) pushHistory(); });
+document.addEventListener('keydown',e=>{ const tag=document.activeElement && document.activeElement.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return; if(e.key==='Delete' && selComp) deleteComp(selComp); if(e.ctrlKey && e.key==='z'){ e.preventDefault(); undo(); } if(e.ctrlKey && e.key==='y'){ e.preventDefault(); redo(); } if(e.ctrlKey && e.key==='0'){ e.preventDefault(); fitToScreen(); } if(e.ctrlKey && (e.key==='+'||e.key==='=')){ e.preventDefault(); zoomAt(1.2); } if(e.ctrlKey && e.key==='-'){ e.preventDefault(); zoomAt(1/1.2); } if(e.ctrlKey && e.key==='d' && selComp){ e.preventDefault(); duplicateComp(selComp); } });
+
+/* =====================================================================
+   7) WIRING
+   ===================================================================== */
+function clickTerminal(comp,tid){
+  const el=comp.terminals[tid].el;
+  if(!selTerm){ selTerm={ comp, tid, el }; el.classList.add('sel'); setStatus('ترمینال: '+comp.tag+'.'+tid); return; }
+  if(selTerm.comp===comp && selTerm.tid===tid){ el.classList.remove('sel'); selTerm=null; return; }
+  const dup=wires.some(w=>(w.from.cid===selTerm.comp.id&&w.from.tid===selTerm.tid&&w.to.cid===comp.id&&w.to.tid===tid)||(w.to.cid===selTerm.comp.id&&w.to.tid===selTerm.tid&&w.from.cid===comp.id&&w.from.tid===tid));
+  if(!dup){ wires.push({ from:{cid:selTerm.comp.id,tid:selTerm.tid}, to:{cid:comp.id,tid}, color:pickWireColor(selTerm.comp) }); unlock('first_wire'); addXP(2); if(comp.def.conducts==='switch2way'||selTerm.comp.def.conducts==='switch2way') unlock('2way_used'); soundClick(); }
+  selTerm.el.classList.remove('sel'); selTerm=null;
+  redrawWires(); runSim(); pushHistory();
+}
+function pickWireColor(c){ return c.def.phase?COLORS[c.def.phase]:'#64748b'; }
+function redrawWires(){
+  wireLayer.innerHTML='';
+  wires.forEach(w=>{
+    const c1=comps.find(c=>c.id===w.from.cid), c2=comps.find(c=>c.id===w.to.cid);
+    if(!c1||!c2) return;
+    const t1=c1.terminals[w.from.tid], t2=c2.terminals[w.to.tid];
+    if(!t1||!t2) return;
+    const x1=t1.x,y1=t1.y,x2=t2.x,y2=t2.y,midY=(y1+y2)/2;
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d','M '+x1+' '+y1+' L '+x1+' '+midY+' L '+x2+' '+midY+' L '+x2+' '+y2);
+    p.setAttribute('stroke',w.live?'#f59e0b':(w.color||'#64748b'));
+    p.setAttribute('stroke-width',2); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round');
+    wireLayer.appendChild(p);
+  });
+}
+
+/* =====================================================================
+   8) SIMULATION
+   ===================================================================== */
+function runSim(){
+  const nk=(cid,tid)=>cid+':'+tid;
+  const adj={}; const addEdge=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a);};
+  wires.forEach(w=>addEdge(nk(w.from.cid,w.from.tid),nk(w.to.cid,w.to.tid)));
+
+  let iter=0, coilMap={}, lastReach={}, stable=false;
+  while(!stable && iter++<20){
+    const a2=JSON.parse(JSON.stringify(adj));
+    const addE=(a,b)=>{ (a2[a]=a2[a]||[]).push(b); (a2[b]=a2[b]||[]).push(a); };
+    comps.forEach(c=>{
+      const k=c.def.conducts;
+      if(k==='switch2way'){ const tt=c.state.pos===1?'b':'a'; addE(nk(c.id,'com'),nk(c.id,tt)); }
+      else if(k==='switch3way'){ if(c.state.pos===0){ addE(nk(c.id,'l1'),nk(c.id,'l1p')); addE(nk(c.id,'l2'),nk(c.id,'l2p')); } else { addE(nk(c.id,'l1'),nk(c.id,'l2p')); addE(nk(c.id,'l2'),nk(c.id,'l1p')); } }
+      else if(k==='always') addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='switch' && c.state.closed!==false) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='momentaryNO' && c.state.pressed) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='momentaryNC' && !c.state.pressed) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='overload' && !c.state.tripped) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='auxNO' && coilMap[c.refTag]) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='auxNC' && !coilMap[c.refTag]) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='timerNO' && timerDone[c.refTag]) addE(nk(c.id,'a'),nk(c.id,'b'));
+      else if(k==='timerNC' && !timerDone[c.refTag]) addE(nk(c.id,'a'),nk(c.id,'b'));
+    });
+    const reach={};
+    comps.forEach(c=>{ if(c.def.source) reach[nk(c.id,'t')]=new Set([c.def.phase]); });
+    let ch=true;
+    while(ch){ ch=false; for(const n in a2){ if(!reach[n]) continue; for(const nb of a2[n]){ if(!reach[nb]) reach[nb]=new Set(); for(const p of reach[n]) if(!reach[nb].has(p)){ reach[nb].add(p); ch=true; } } } }
+    const newCoilMap={};
+    comps.forEach(c=>{
+      if(c.def.isCoil){
+        const a1=reach[nk(c.id,'a1')]||new Set(), a2r=reach[nk(c.id,'a2')]||new Set();
+        const a1P=[...a1].some(p=>p!=='N'&&p!=='PE'), a2P=[...a2r].some(p=>p!=='N'&&p!=='PE');
+        c.state.energized=(a1P&&a2r.has('N'))||(a2P&&a1.has('N'));
+        if(c.state.energized) newCoilMap[c.tag]=true;
+      }
+    });
+    stable=JSON.stringify(newCoilMap)===JSON.stringify(coilMap);
+    coilMap=newCoilMap; lastReach=reach;
+  }
+
+  comps.forEach(c=>{
+    if(!c.def.isTimer) return;
+    if(c.state.energized){
+      if(!timerScheduled[c.tag]){ const d=c.delayMs||c.def.delayMs||1500; timerScheduled[c.tag]=setTimeout(()=>{ timerDone[c.tag]=true; timerScheduled[c.tag]=null; runSim(); soundRelay(); },d); }
+    } else { if(timerScheduled[c.tag]){ clearTimeout(timerScheduled[c.tag]); timerScheduled[c.tag]=null; } if(timerDone[c.tag]) timerDone[c.tag]=false; }
+  });
+
+  comps.forEach(c=>{
+    if(c.def.isCoil){ updateCompSVG(c); }
+    else if(c.def.isLoad==='lamp'){ const a=lastReach[nk(c.id,'a')]||new Set(), b=lastReach[nk(c.id,'b')]||new Set(); c.state.lit=([...a].some(p=>p!=='N'&&p!=='PE')&&b.has('N'))||([...b].some(p=>p!=='N'&&p!=='PE')&&a.has('N')); updateCompSVG(c); }
+    else if(c.def.isLoad==='socket'){ const L=lastReach[nk(c.id,'L')], N=lastReach[nk(c.id,'N')]; c.state.on=!!(L&&L.size>0&&N&&N.has('N')); updateCompSVG(c); }
+    else if(c.def.isLoad==='socket3p'){ const all=new Set(); ['L1','L2','L3'].forEach(t=>(lastReach[nk(c.id,t)]||new Set()).forEach(p=>all.add(p))); c.state.on=all.has('L1')&&all.has('L2')&&all.has('L3'); updateCompSVG(c); }
+    else if(c.def.isLoad==='motor3p'){ const all=new Set(); ['u','v','w'].forEach(t=>(lastReach[nk(c.id,t)]||new Set()).forEach(p=>all.add(p))); c.state.running=all.has('L1')&&all.has('L2')&&all.has('L3'); updateCompSVG(c); }
+    else if(c.def.isLoad==='motor1p'){ const a=lastReach[nk(c.id,'a')]||new Set(), b=lastReach[nk(c.id,'b')]||new Set(); c.state.running=([...a].some(p=>p!=='N'&&p!=='PE')&&b.has('N'))||([...b].some(p=>p!=='N'&&p!=='PE')&&a.has('N')); updateCompSVG(c); }
+    else if(['heater','solenoid','buzzer','fan'].includes(c.def.isLoad)){ const a=lastReach[nk(c.id,'a')]||new Set(), b=lastReach[nk(c.id,'b')]||new Set(); c.state.on=([...a].some(p=>p!=='N'&&p!=='PE')&&b.has('N'))||([...b].some(p=>p!=='N'&&p!=='PE')&&a.has('N')); updateCompSVG(c); }
+    else if(c.def.conducts==='auxNO'||c.def.conducts==='auxNC'){ c.state.closed=c.def.conducts==='auxNO'?!!coilMap[c.refTag]:!coilMap[c.refTag]; updateCompSVG(c); }
+    else if(c.def.conducts==='timerNO'||c.def.conducts==='timerNC'){ c.state.closed=c.def.conducts==='timerNO'?!!timerDone[c.refTag]:!timerDone[c.refTag]; updateCompSVG(c); }
+  });
+
+  wires.forEach(w=>{ const k1=nk(w.from.cid,w.from.tid), k2=nk(w.to.cid,w.to.tid); w.live=(lastReach[k1]&&lastReach[k1].size>0)&&(lastReach[k2]&&lastReach[k2].size>0); });
+  redrawWires();
+  updateStarDeltaBadge();
+
+  comps.forEach(c=>{
+    const p=prevStates[c.id]||{};
+    if(c.def.isCoil && c.state.energized && !p.coil){ soundContactor(); addXP(5); unlock('coil_on'); }
+    if(c.def.isLoad==='lamp' && c.state.lit && !p.lit){ unlock('lamp_on'); addXP(3); soundDing(); }
+    if(c.def.isLoad==='socket' && c.state.on && !p.on){ unlock('socket_on'); addXP(3); }
+    if(c.def.isLoad==='motor3p' && c.state.running && !p.running){ unlock('motor_on'); addXP(10); soundContactor(); }
+    if(c.def.isTimer && c.state.energized) unlock('timer_used');
+    prevStates[c.id]={ coil:!!c.state.energized, lit:!!c.state.lit, on:!!c.state.on, running:!!c.state.running };
+  });
+  if(activeLesson && activeLesson.check) checkLesson(activeLesson);
+}
+function primePrev(){ prevStates={}; comps.forEach(c=>{ prevStates[c.id]={ coil:!!c.state.energized, lit:!!c.state.lit, on:!!c.state.on, running:!!c.state.running }; }); }
+
+function updateStarDeltaBadge(){
+  const badge=$('sdBadge'); if(!badge) return;
+  const km1=comps.find(c=>c.def.isCoil && c.tag==='KM1');
+  const km2=comps.find(c=>c.def.isCoil && c.tag==='KM2');
+  const km3=comps.find(c=>c.def.isCoil && c.tag==='KM3');
+  if(!km1||!km2||!km3){ badge.style.display='none'; return; }
+  badge.style.display='block';
+  const e1=km1.state.energized, e2=km2.state.energized, e3=km3.state.energized;
+  let state, color;
+  if(!e1 && !e2 && !e3){ state='خاموش'; color='#64748b'; }
+  else if(e1 && e2 && !e3){ state='⭐ ستاره (Y)'; color='#f59e0b'; }
+  else if(e1 && !e2 && e3){ state='🔺 مثلث (Δ)'; color='#22c55e'; }
+  else if(e1 && !e2 && !e3){ state='⏳ اصلی'; color='#38bdf8'; }
+  else { state='⚠️ تضاد'; color='#dc2626'; }
+  $('sdState').textContent=state; $('sdState').style.color=color; badge.style.borderColor=color;
+}
+
+/* =====================================================================
+   9) BOM / PROPS / TABS
+   ===================================================================== */
+function updateBOM(){
+  const bom={}; comps.forEach(c=>{ bom[c.def.name]=(bom[c.def.name]||0)+1; });
+  const a=$('bomArea');
+  if(!Object.keys(bom).length){ a.innerHTML='<div style="color:var(--muted);font-size:10px">خالی</div>'; return; }
+  let h='<table class="bom-table"><thead><tr><th>نام</th><th>تعداد</th></tr></thead><tbody>';
+  for(const k in bom) h+='<tr><td>'+k+'</td><td>'+bom[k]+'</td></tr>';
+  h+='</tbody></table>'; a.innerHTML=h;
+}
+function renderProps(){
+  const a=$('propArea');
+  if(!selComp){ a.innerHTML='<div style="color:var(--muted);font-size:10px">قطعه‌ای انتخاب نشده</div>'; return; }
+  const c=selComp; let h='';
+  h+='<div class="prop-row"><label>Tag</label><input id="pTag" value="'+c.tag+'"></div>';
+  if(['auxNO','auxNC','timerNO','timerNC'].includes(c.def.conducts)) h+='<div class="prop-row"><label>وابسته به</label><input id="pRef" value="'+(c.refTag||'')+'"></div>';
+  if(c.def.isTimer) h+='<div class="prop-row"><label>تأخیر (ms)</label><input id="pDelay" type="number" value="'+(c.delayMs||c.def.delayMs||1500)+'"></div>';
+  if(c.def.conducts==='overload') h+='<div class="prop-row"><label>بی‌متال</label><select id="pTrip"><option value="0"'+(!c.state.tripped?' selected':'')+'>سالم</option><option value="1"'+(c.state.tripped?' selected':'')+'>تریپ</option></select></div>';
+  if(c.def.conducts==='switch' && !c.def.isTimer) h+='<div class="prop-row"><label>کلید</label><select id="pClosed"><option value="1"'+(c.state.closed!==false?' selected':'')+'>بسته</option><option value="0"'+(c.state.closed===false?' selected':'')+'>باز</option></select></div>';
+  if(c.def.conducts==='switch2way'||c.def.conducts==='switch3way') h+='<div class="prop-row"><label>موقعیت</label><select id="pPos"><option value="0"'+(c.state.pos!==1?' selected':'')+'>0</option><option value="1"'+(c.state.pos===1?' selected':'')+'>1</option></select></div>';
+  h+='<button class="sm gray" id="pDup" style="margin-top:6px">📋 کپی (Ctrl+D)</button>';
+  a.innerHTML=h;
+  const ti=$('pTag'); if(ti) ti.oninput=()=>{ c.tag=ti.value; c.tagEl.textContent=c.tag; updateBOM(); runSim(); };
+  const ri=$('pRef'); if(ri) ri.oninput=()=>{ c.refTag=ri.value; runSim(); };
+  const di=$('pDelay'); if(di) di.oninput=()=>{ c.delayMs=Math.max(100,parseInt(di.value||'1500')||1500); if(timerScheduled[c.tag]){ clearTimeout(timerScheduled[c.tag]); timerScheduled[c.tag]=null; } timerDone[c.tag]=false; runSim(); };
+  const tri=$('pTrip'); if(tri) tri.onchange=()=>{ c.state.tripped=tri.value==='1'; updateCompSVG(c); runSim(); pushHistory(); };
+  const ci=$('pClosed'); if(ci) ci.onchange=()=>{ c.state.closed=ci.value==='1'; updateCompSVG(c); runSim(); pushHistory(); };
+  const pi=$('pPos'); if(pi) pi.onchange=()=>{ c.state.pos=parseInt(pi.value); updateCompSVG(c); runSim(); pushHistory(); };
+  const dup=$('pDup'); if(dup) dup.onclick=()=>duplicateComp(c);
+}
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+  ['bom','props','ai'].forEach(n=>{ const el=$('tab'+n[0].toUpperCase()+n.slice(1)); el.style.display=n===name?(n==='ai'?'flex':'block'):'none'; });
+}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
+
+/* =====================================================================
+   10) TEMPLATES / LESSONS
+   ===================================================================== */
+function clearAllTimers(){ for(const k in timerScheduled) if(timerScheduled[k]) clearTimeout(timerScheduled[k]); timerScheduled={}; timerDone={}; }
+function clearAll(resetHist=true){
+  comps.forEach(c=>c.el.remove());
+  comps=[]; wires=[]; nextId=1; selComp=null; selTerm=null;
+  wireLayer.innerHTML=''; clearAllTimers(); prevStates={};
+  if(resetHist){ history=[]; histIdx=-1; pushHistory(); }
+}
+function finalizeTemplate(){ redrawWires(); runSim(); updateBOM(); renderProps(); primePrev(); pushHistory(); unlock('template_used'); addXP(15); setTimeout(fitToScreen,50); }
+
+const TEMPLATES=[
+  {id:'t_lamp',name:'روشنایی ساده (مبتدی)',level:1,desc:'لامپ با سوئیچ و فیوز.',build:()=>{ clearAll(); const L=addComp('L1',60,60),N=addComp('N',60,320),F=addComp('F1',160,60),S=addComp('SW1',160,160),H=addComp('H1',320,150); wires.push({from:{cid:L.id,tid:'t'},to:{cid:F.id,tid:'a'},color:COLORS.L1},{from:{cid:F.id,tid:'b'},to:{cid:S.id,tid:'a'},color:COLORS.L1},{from:{cid:S.id,tid:'b'},to:{cid:H.id,tid:'a'},color:COLORS.L1},{from:{cid:H.id,tid:'b'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); }},
+  {id:'t_2way',name:'کلید تبدیل (راه‌پله)',level:2,desc:'کنترل لامپ از دو نقطه.',build:()=>{ clearAll(); const L=addComp('L1',60,60),N=addComp('N',60,400),F=addComp('F1',160,60),SA=addComp('SW2WAY',160,160),SB=addComp('SW2WAY',380,160),H=addComp('H1',560,160); wires.push({from:{cid:L.id,tid:'t'},to:{cid:F.id,tid:'a'},color:COLORS.L1},{from:{cid:F.id,tid:'b'},to:{cid:SA.id,tid:'com'},color:COLORS.L1},{from:{cid:SA.id,tid:'a'},to:{cid:SB.id,tid:'a'},color:COLORS.L1},{from:{cid:SA.id,tid:'b'},to:{cid:SB.id,tid:'b'},color:COLORS.L1},{from:{cid:SB.id,tid:'com'},to:{cid:H.id,tid:'a'},color:COLORS.L1},{from:{cid:H.id,tid:'b'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); }},
+  {id:'t_socket',name:'پریز با RCD',level:2,desc:'پریز با MCB، RCD و ارت.',build:()=>{ clearAll(); const L=addComp('L1',60,60),N=addComp('N',60,360),PE=addComp('PE',60,200),RCD=addComp('RCD',180,60),Q=addComp('Q1',340,60),X=addComp('SOCKET',500,130); wires.push({from:{cid:L.id,tid:'t'},to:{cid:RCD.id,tid:'a'},color:COLORS.L1},{from:{cid:RCD.id,tid:'b'},to:{cid:Q.id,tid:'a'},color:COLORS.L1},{from:{cid:Q.id,tid:'b'},to:{cid:X.id,tid:'L'},color:COLORS.L1},{from:{cid:N.id,tid:'t'},to:{cid:X.id,tid:'N'},color:COLORS.N},{from:{cid:PE.id,tid:'t'},to:{cid:X.id,tid:'PE'},color:COLORS.PE}); finalizeTemplate(); }},
+  {id:'t_dol',name:'راه‌انداز مستقیم (DOL)',level:2,desc:'استارت-استاپ کلاسیک.',build:()=>{ clearAll(); const L1=addComp('L1',40,40),L2=addComp('L2',40,130),L3=addComp('L3',40,220),N=addComp('N',40,560),Q=addComp('Q1',130,40),F2=addComp('F2',260,35),KM1=addComp('K_MAIN',400,35,'KM1.1'),KM2=addComp('K_MAIN',400,115,'KM1.2'),KM3=addComp('K_MAIN',400,195,'KM1.3'),M=addComp('M1',570,80),S2=addComp('S2',130,340),S1=addComp('S1',130,410),KM=addComp('KM1',350,340),AUX=addComp('K_AUXNO',250,470,'KM1.4'),H=addComp('H1',570,340); AUX.refTag='KM1'; wires.push({from:{cid:L1.id,tid:'t'},to:{cid:Q.id,tid:'a'},color:COLORS.L1},{from:{cid:Q.id,tid:'b'},to:{cid:F2.id,tid:'a'},color:COLORS.L1},{from:{cid:F2.id,tid:'b'},to:{cid:KM1.id,tid:'a'},color:COLORS.L1},{from:{cid:KM1.id,tid:'b'},to:{cid:M.id,tid:'u'},color:COLORS.L1},{from:{cid:L2.id,tid:'t'},to:{cid:KM2.id,tid:'a'},color:COLORS.L2},{from:{cid:KM2.id,tid:'b'},to:{cid:M.id,tid:'v'},color:COLORS.L2},{from:{cid:L3.id,tid:'t'},to:{cid:KM3.id,tid:'a'},color:COLORS.L3},{from:{cid:KM3.id,tid:'b'},to:{cid:M.id,tid:'w'},color:COLORS.L3},{from:{cid:F2.id,tid:'b'},to:{cid:S2.id,tid:'a'},color:COLORS.L1},{from:{cid:S2.id,tid:'b'},to:{cid:S1.id,tid:'a'},color:COLORS.L1},{from:{cid:S1.id,tid:'b'},to:{cid:KM.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:S2.id,tid:'b'},to:{cid:AUX.id,tid:'a'},color:COLORS.L1},{from:{cid:AUX.id,tid:'b'},to:{cid:KM.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM.id,tid:'a1'},to:{cid:H.id,tid:'a'},color:COLORS.L1},{from:{cid:H.id,tid:'b'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); }},
+  {id:'t_timer',name:'استارت با تأخیر تایمر',level:3,desc:'لامپ بعد از ۳ ثانیه روشن می‌شود.',build:()=>{ clearAll(); const L=addComp('L1',60,60),N=addComp('N',60,500),F=addComp('F1',160,60),S2=addComp('S2',160,150),S1=addComp('S1',160,230),KT=addComp('KT',380,190),KTNO=addComp('KT_NO',380,320),H=addComp('H1',560,310); KT.delayMs=3000; KTNO.refTag='KT1'; wires.push({from:{cid:L.id,tid:'t'},to:{cid:F.id,tid:'a'},color:COLORS.L1},{from:{cid:F.id,tid:'b'},to:{cid:S2.id,tid:'a'},color:COLORS.L1},{from:{cid:S2.id,tid:'b'},to:{cid:S1.id,tid:'a'},color:COLORS.L1},{from:{cid:S1.id,tid:'b'},to:{cid:KT.id,tid:'a1'},color:COLORS.L1},{from:{cid:KT.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:F.id,tid:'b'},to:{cid:KTNO.id,tid:'a'},color:COLORS.L1},{from:{cid:KTNO.id,tid:'b'},to:{cid:H.id,tid:'a'},color:COLORS.L1},{from:{cid:H.id,tid:'b'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); }},
+  {id:'t_reverse',name:'برگشت به عقب',level:3,desc:'دو کنتاکتور با اینترلاک NC.',build:()=>{ clearAll(); const L=addComp('L1',60,60),N=addComp('N',60,500),F=addComp('F1',160,60),S2=addComp('S2',160,140),S1F=addComp('S1',160,210),S1R=addComp('S1',160,280),KM1=addComp('KM1',400,140),KM2=addComp('KM1',400,240,'KM2'),IL1=addComp('K_AUXNC',260,300,'KM2.1'),IL2=addComp('K_AUXNC',260,200,'KM1.1'); IL1.refTag='KM2'; IL2.refTag='KM1'; wires.push({from:{cid:L.id,tid:'t'},to:{cid:F.id,tid:'a'},color:COLORS.L1},{from:{cid:F.id,tid:'b'},to:{cid:S2.id,tid:'a'},color:COLORS.L1},{from:{cid:S2.id,tid:'b'},to:{cid:S1F.id,tid:'a'},color:COLORS.L1},{from:{cid:S1F.id,tid:'b'},to:{cid:IL1.id,tid:'a'},color:COLORS.L1},{from:{cid:IL1.id,tid:'b'},to:{cid:KM1.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM1.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:S2.id,tid:'b'},to:{cid:S1R.id,tid:'a'},color:COLORS.L1},{from:{cid:S1R.id,tid:'b'},to:{cid:IL2.id,tid:'a'},color:COLORS.L1},{from:{cid:IL2.id,tid:'b'},to:{cid:KM2.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM2.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); }},
+  {id:'t_stardelta',name:'ستاره-مثلث کامل',level:3,desc:'KM1 + KM2 + KM3 + KT + اینترلاک. نمایشگر وضعیت بالای صفحه!',build:()=>{ clearAll(); const L1=addComp('L1',40,40),N=addComp('N',40,700),F1=addComp('F1',160,40),S2=addComp('S2',160,140),S1=addComp('S1',160,220),KM1=addComp('KM1',360,140,'KM1'),KT=addComp('KT',360,240,'KT1'),KTNO=addComp('KT_NO',180,340,'KT1.1'),KTNC=addComp('KT_NC',180,410,'KT1.2'),KM3=addComp('KM1',360,340,'KM3'),KM2=addComp('KM1',360,440,'KM2'),IL_KM2=addComp('K_AUXNC',560,440,'KM3.1'),IL_KM3=addComp('K_AUXNC',560,340,'KM2.1'),AUX_KM1=addComp('K_AUXNO',360,540,'KM1.4'); KT.delayMs=3000; KTNO.refTag='KT1'; KTNC.refTag='KT1'; IL_KM2.refTag='KM3'; IL_KM3.refTag='KM2'; AUX_KM1.refTag='KM1'; wires.push({from:{cid:L1.id,tid:'t'},to:{cid:F1.id,tid:'a'},color:COLORS.L1},{from:{cid:F1.id,tid:'b'},to:{cid:S2.id,tid:'a'},color:COLORS.L1},{from:{cid:S2.id,tid:'b'},to:{cid:S1.id,tid:'a'},color:COLORS.L1},{from:{cid:S1.id,tid:'b'},to:{cid:KM1.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM1.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:S2.id,tid:'b'},to:{cid:AUX_KM1.id,tid:'a'},color:COLORS.L1},{from:{cid:AUX_KM1.id,tid:'b'},to:{cid:KM1.id,tid:'a1'},color:COLORS.L1},{from:{cid:S2.id,tid:'b'},to:{cid:KT.id,tid:'a1'},color:COLORS.L1},{from:{cid:KT.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:F1.id,tid:'b'},to:{cid:KTNO.id,tid:'a'},color:COLORS.L1},{from:{cid:KTNO.id,tid:'b'},to:{cid:IL_KM2.id,tid:'a'},color:COLORS.L1},{from:{cid:IL_KM2.id,tid:'b'},to:{cid:KM3.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM3.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N},{from:{cid:F1.id,tid:'b'},to:{cid:KTNC.id,tid:'a'},color:COLORS.L1},{from:{cid:KTNC.id,tid:'b'},to:{cid:IL_KM3.id,tid:'a'},color:COLORS.L1},{from:{cid:IL_KM3.id,tid:'b'},to:{cid:KM2.id,tid:'a1'},color:COLORS.L1},{from:{cid:KM2.id,tid:'a2'},to:{cid:N.id,tid:'t'},color:COLORS.N}); finalizeTemplate(); setTimeout(()=>unlock('star_delta'),300); }}
+];
+function loadTemplate(id){ const t=TEMPLATES.find(x=>x.id===id); if(!t) return; t.build(); log('قالب بارگذاری شد: '+t.name); }
+
+const LESSONS=[
+  {id:'L1',lv:1,title:'روشن کردن یک لامپ',desc:'یک لامپ را با سوئیچ وصل کن.',check:()=>({done:comps.some(x=>x.def.isLoad==='lamp'&&x.state.lit)})},
+  {id:'L2',lv:1,title:'پریز با ارت',desc:'پریز را به فاز، نول و ارت وصل کن.',check:()=>({done:comps.some(x=>x.def.isLoad==='socket'&&x.state.on)})},
+  {id:'L3',lv:2,title:'راه‌پله',desc:'دو کلید تبدیل نصب کن.',check:()=>{ const sws=comps.filter(c=>c.def.conducts==='switch2way'); return {done:sws.length>=2 && comps.some(c=>c.def.isLoad==='lamp'&&c.state.lit)}; }},
+  {id:'L4',lv:2,title:'DOL موتور',desc:'مدار استارت-استاپ موتور.',check:()=>({done:comps.some(c=>c.def.isLoad==='motor3p'&&c.state.running)})},
+  {id:'L5',lv:3,title:'استارت با تایمر',desc:'لامپ با تأخیر روشن شود.',check:()=>({done:comps.some(c=>c.def.conducts==='timerNO'&&c.state.closed)&&comps.some(c=>c.def.isLoad==='lamp'&&c.state.lit)})},
+  {id:'L6',lv:3,title:'برگشت به عقب',desc:'دو کنتاکتور با اینترلاک NC.',check:()=>{ const coils=comps.filter(c=>c.def.isCoil&&!c.def.isTimer).length; const nc=comps.filter(c=>c.def.conducts==='auxNC').length; return {done:coils>=2&&nc>=1}; }}
+];
+function loadLesson(id){ const l=LESSONS.find(x=>x.id===id); if(!l) return; activeLesson=l; clearAll(); log('درس: '+l.title); toast('درس: '+l.title+' — '+l.desc,'🎓'); pushHistory(); }
+function checkLesson(l){ if(!l.check) return; const res=l.check(); if(res.done && !l._done){ l._done=true; toast('✅ هدف محقق شد: '+l.title,'🏆'); addXP(30); soundDing(); } }
+
+/* =====================================================================
+   11) PROFILE + LIBRARY + SHARE
+   ===================================================================== */
+function collectData(){ return { v:6, comps:comps.map(c=>({id:c.id,key:c.key,x:c.x,y:c.y,tag:c.tag,refTag:c.refTag,state:{...c.state},delayMs:c.delayMs})), wires:wires.map(w=>({...w})), tb:{project:$('tbProject').value,designer:$('tbDesigner').value,date:$('tbDate').value,std:$('tbStd').value} }; }
+
+function saveProfile(){
+  profile.name=$('profName').value.trim();
+  profile.bio=$('profBio').value.trim();
+  profile.contact=$('profContact').value.trim();
+  lsSet(K.PROFILE, profile);
+  $('profAvEdit').textContent=profile.avatar||'⚡';
+  toast('پروفایل ذخیره شد','👤'); unlock('prof_saved'); addXP(5); soundDing();
+}
+
+function addToLibrary(entry){
+  library.push(entry);
+  lsSet(K.LIBRARY, library);
+  renderProfileProjects();
+  updProfCount();
+}
+
+function saveCurrentToLibrary(){
+  if(!comps.length){ toast('ابتدا یک مدار بساز','⚠️'); return; }
+  const name = prompt('نام پروژه:', $('tbProject').value || 'پروژه ' + (library.length+1));
+  if(!name) return;
+  const desc = prompt('توضیح کوتاه:', '') || '';
+  const isPublic = confirm('این پروژه عمومی باشد؟\nبله = قابل اشتراک‌گذاری عمومی\nخیر = خصوصی (فقط دستگاه خودت)');
+  const entry = {
+    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+    name, description: desc, isPublic,
+    data: collectData(),
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  addToLibrary(entry);
+  toast('پروژه در کتابخانه ذخیره شد: '+name, '💾');
+  unlock('lib_saved'); addXP(8); soundDing();
+}
+
+function loadLibraryProject(id){
+  const entry = library.find(x=>x.id===id);
+  if(!entry) return;
+  loadProjectData(entry.data);
+  closeModal('profileModal');
+  toast('پروژه بارگذاری شد: '+entry.name, '📂');
+}
+
+function deleteLibraryProject(id){
+  if(!confirm('این پروژه از کتابخانه حذف شود؟')) return;
+  library = library.filter(x=>x.id!==id);
+  lsSet(K.LIBRARY, library);
+  renderProfileProjects(); updProfCount();
+  toast('حذف شد','🗑️');
+}
+
+function toggleProjectPublic(id){
+  const entry = library.find(x=>x.id===id);
+  if(!entry) return;
+  entry.isPublic = !entry.isPublic;
+  lsSet(K.LIBRARY, library);
+  renderProfileProjects();
+  toast(entry.isPublic?'پروژه عمومی شد':'پروژه خصوصی شد', entry.isPublic?'🔓':'🔒');
+}
+
+function shareLibraryProject(id){
+  const entry = library.find(x=>x.id===id);
+  if(!entry) return;
+  const bundle = { p: { name:entry.name, description:entry.description, data:entry.data } };
+  const b64 = b64Enc(JSON.stringify(bundle));
+  if(b64.length > 35000){ toast('پروژه بزرگ است — از خروجی فایل JSON استفاده کن','⚠️'); return; }
+  const url = location.origin + location.pathname + '#p=' + b64;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>{ toast('🔗 لینک پروژه کپی شد','✅'); unlock('share_used'); addXP(10); });
+  } else {
+    prompt('کپی کن:', url);
+  }
+}
+
+function shareProfile(){
+  const publicProjects = library.filter(x=>x.isPublic);
+  if(!publicProjects.length){ toast('هیچ پروژه عمومی نداری. اول یک پروژه را عمومی کن','⚠️'); return; }
+  const bundle = { profile, projects: publicProjects, ts: Date.now() };
+  const b64 = b64Enc(JSON.stringify(bundle));
+  if(b64.length > 35000){ toast('پروفایل بزرگ است. تعدادی پروژه عمومی را حذف کن یا خصوصی کن','⚠️'); return; }
+  const url = location.origin + location.pathname + '#u=' + b64;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>{ toast('🌐 لینک پروفایل عمومی کپی شد — برای دیگران بفرست','✅'); unlock('public_shared'); addXP(20); });
+  } else {
+    prompt('کپی کن:', url);
+  }
+}
+
+function renderProfileProjects(){
+  const box = $('profProjects');
+  if(!library.length){ box.innerHTML='<div style="color:var(--muted);font-size:10px;padding:8px">کتابخانه خالی است</div>'; return; }
+  let h='';
+  library.slice().reverse().forEach(p=>{
+    const cmp = (p.data.comps||[]).length;
+    const wc = (p.data.wires||[]).length;
+    const d = new Date(p.createdAt).toLocaleDateString('fa-IR');
+    h += '<div class="prof-proj'+(p.isPublic?' pub':'')+'">';
+    h += '<div class="pp-name">'+(p.isPublic?'<span class="badge-pub">🌐 عمومی</span>':'<span class="badge-priv">🔒 خصوصی</span>')+p.name+'</div>';
+    h += '<div class="pp-desc">'+(p.description||'—')+' — '+cmp+' قطعه، '+wc+' سیم — '+d+'</div>';
+    h += '<div class="lib-actions">';
+    h += '<button class="sm ok" data-act="load" data-id="'+p.id+'">📂 بارگذاری</button>';
+    h += '<button class="sm" data-act="toggle" data-id="'+p.id+'">'+(p.isPublic?'🔒 خصوصی کن':'🔓 عمومی کن')+'</button>';
+    h += '<button class="sm purple" data-act="share" data-id="'+p.id+'">🔗 اشتراک</button>';
+    h += '<button class="sm gray" data-act="export" data-id="'+p.id+'">📤 JSON</button>';
+    h += '<button class="sm warn" data-act="del" data-id="'+p.id+'">🗑️</button>';
+    h += '</div></div>';
+  });
+  box.innerHTML=h;
+  box.onclick = e => {
+    const btn = e.target.closest('button[data-act]');
+    if(!btn) return;
+    const act=btn.dataset.act, id=btn.dataset.id;
+    if(act==='load') loadLibraryProject(id);
+    else if(act==='toggle') toggleProjectPublic(id);
+    else if(act==='share') shareLibraryProject(id);
+    else if(act==='export'){ const p=library.find(x=>x.id===id); if(p) downloadBlob(new Blob([JSON.stringify(p.data,null,2)],{type:'application/json'}), p.name+'.json'); }
+    else if(act==='del') deleteLibraryProject(id);
+  };
+}
+function updProfCount(){ $('profProjCount').textContent = library.length; }
+
+function openProfile(){
+  $('profName').value=profile.name||'';
+  $('profBio').value=profile.bio||'';
+  $('profContact').value=profile.contact||'';
+  $('profAvEdit').textContent=profile.avatar||'⚡';
+  renderProfileProjects(); updProfCount();
+  openModal('profileModal');
+}
+function openModal(id){ $(id).classList.add('on'); }
+function closeModal(id){ $(id).classList.remove('on'); }
+
+function showPublicProfile(bundle){
+  const p = bundle.profile || {};
+  const projects = bundle.projects || [];
+  let h = '<div class="prof-view">';
+  h += '<div class="prof-head"><div class="prof-av">'+(p.avatar||'⚡')+'</div>';
+  h += '<div style="flex:1"><div class="prof-name">'+(p.name||'کاربر ناشناس')+'</div>';
+  h += '<div class="prof-bio">'+(p.bio||'')+'</div>';
+  if(p.contact) h += '<div class="prof-contact">📧 '+p.contact+'</div>';
+  h += '</div></div>';
+  h += '<h4>📁 پروژه‌های عمومی ('+projects.length+')</h4>';
+  if(!projects.length) h += '<div style="color:var(--muted);font-size:11px">پروژه‌ای برای نمایش نیست</div>';
+  projects.forEach(pr=>{
+    h += '<div class="prof-proj pub">';
+    h += '<div class="pp-name">'+pr.name+'</div>';
+    h += '<div class="pp-desc">'+(pr.description||'—')+'</div>';
+    h += '<div class="lib-actions"><button class="sm ok" data-load="'+pr.id+'">📥 بارگذاری در ویرایشگر من</button></div>';
+    h += '</div>';
+  });
+  h += '</div>';
+  $('publicProfileContent').innerHTML = h;
+  openModal('publicProfileModal');
+  $('publicProfileContent').onclick = e => {
+    const btn = e.target.closest('button[data-load]');
+    if(!btn) return;
+    const id = btn.dataset.load;
+    const pr = projects.find(x=>x.id===id);
+    if(pr && pr.data){
+      loadProjectData(pr.data);
+      closeModal('publicProfileModal');
+      toast('پروژه بارگذاری شد: '+pr.name, '📥'); addXP(5);
+    }
+  };
+}
+
+function checkImportFromURL(){
+  const h = location.hash;
+  if(h.startsWith('#p=')){
+    try{
+      const data = JSON.parse(b64Dec(h.slice(3)));
+      const pr = data.p || data;
+      if(pr && pr.data){ loadProjectData(pr.data); toast('پروژه اشتراکی بارگذاری شد: '+(pr.name||'—'),'📥'); history.replaceState(null,'',location.pathname); return true; }
+    }catch(e){ toast('لینک نامعتبر','❌'); }
+  }
+  if(h.startsWith('#u=')){
+    try{
+      const bundle = JSON.parse(b64Dec(h.slice(3)));
+      showPublicProfile(bundle);
+      history.replaceState(null,'',location.pathname);
+      return true;
+    }catch(e){ toast('لینک نامعتبر','❌'); }
+  }
+  return false;
+}
+
+/* =====================================================================
+   12) AI MULTI-MODEL
+   ===================================================================== */
+function getActiveAI(){ if(!aiModels.length) return null; if(activeAiId){ const m=aiModels.find(x=>x.id===activeAiId); if(m) return m; } return aiModels[0]; }
+function saveAiModels(){ lsSet(K.AIMODELS, aiModels); }
+function saveActiveAi(){ lsSet(K.AIACTIVE, activeAiId); }
+
+async function callAIWithModel(model,userMessage,historyMsgs){
+  if(!model || !model.endpoint || !model.apiKey) return null;
+  const isAnthropic = (model.provider||'').toLowerCase()==='anthropic' || model.endpoint.includes('anthropic.com');
+  const sys = 'تو یک مربی متخصص برق صنعتی و برق ساختمان هستی که در اپلیکیشن «کارگاه برق صنعتی» به دانشجویان ایرانی کمک می‌کنی. همیشه فارسی روان و فنی جواب بده. پاسخ کوتاه و کاربردی. وضعیت فعلی تابلو: '+circuitContext();
+  let body, headers;
+  if(isAnthropic){
+    body=JSON.stringify({model:model.model||'claude-3-5-sonnet-20241022',max_tokens:1024,system:sys,messages:[...historyMsgs,{role:'user',content:userMessage}]});
+    headers={'Content-Type':'application/json','x-api-key':model.apiKey,'anthropic-version':'2023-06-01'};
+  } else {
+    body=JSON.stringify({model:model.model||'gpt-4o-mini',messages:[{role:'system',content:sys},...historyMsgs,{role:'user',content:userMessage}],temperature:0.7});
+    headers={'Content-Type':'application/json','Authorization':'Bearer '+model.apiKey};
+  }
+  try{
+    const res = await fetch(model.endpoint,{method:'POST',headers,body});
+    if(!res.ok) return {error:'HTTP '+res.status};
+    const data = await res.json();
+    if(isAnthropic) return {text:data.content?.[0]?.text||''};
+    return {text:data.choices?.[0]?.message?.content||''};
+  }catch(e){ return {error:e.message}; }
+}
+async function callAI(userMessage,historyMsgs){ const m=getActiveAI(); if(!m) return null; const r=await callAIWithModel(m,userMessage,historyMsgs); return (r&&r.text)?r.text:null; }
+async function testAIModel(id){ const m=aiModels.find(x=>x.id===id); if(!m){ toast('مدل پیدا نشد','❌'); return; } toast('در حال تست '+m.name+'...','⏳'); const r=await callAIWithModel(m,'Say "OK" only.',[]); if(r&&r.text) toast('✅ '+m.name+' پاسخ داد: '+r.text.slice(0,60),'✅'); else toast('❌ خطا: '+(r?.error||'پاسخی نیامد'),'❌'); }
+function setActiveAi(id){ activeAiId=id; saveActiveAi(); updAiActiveBadge(); renderAdmAiList(); toast('مدل فعال تغییر کرد','🤖'); }
+function deleteAiModel(id){ if(!confirm('این مدل حذف شود؟')) return; aiModels=aiModels.filter(x=>x.id!==id); if(activeAiId===id) activeAiId=aiModels[0]?.id||null; saveAiModels(); saveActiveAi(); updAiActiveBadge(); renderAdmAiList(); }
+function updAiActiveBadge(){ const b=$('aiActiveBadge'); if(!b) return; const m=getActiveAI(); if(m) b.innerHTML='مدل فعال: <b>'+m.name+'</b> — '+(m.model||''); else b.innerHTML='مدل فعال: <b>بدون مدل — از پنل مدیریت اضافه کن</b>'; }
+
+function renderAdmAiList(){
+  const list=$('admAiList'); if(!list) return;
+  if(!aiModels.length){ list.innerHTML='<div style="color:var(--muted);font-size:10px;padding:6px">هنوز مدلی اضافه نشده</div>'; return; }
+  let h='';
+  aiModels.forEach(m=>{
+    const isActive=m.id===activeAiId;
+    h+='<div class="ai-model-item'+(isActive?' active':'')+'"><div class="head"><div><b>'+m.name+'</b>'+(isActive?' <span style="color:#22c55e">✓</span>':'')+'</div><div class="actions"><button class="sm ok" data-ai-action="test" data-id="'+m.id+'">🔌</button>'+(isActive?'':'<button class="sm" data-ai-action="activate" data-id="'+m.id+'">فعال</button>')+'<button class="sm warn" data-ai-action="delete" data-id="'+m.id+'">🗑️</button></div></div><div class="meta">'+m.provider+' — '+m.model+'</div></div>';
+  });
+  list.innerHTML=h;
+  list.onclick=e=>{ const btn=e.target.closest('button[data-ai-action]'); if(!btn) return; const a=btn.dataset.aiAction,id=btn.dataset.id; if(a==='test') testAIModel(id); else if(a==='activate') setActiveAi(id); else if(a==='delete') deleteAiModel(id); };
+}
+function openAdmAiForm(m){
+  editingAiId = m?m.id:null;
+  $('admAiForm').style.display='block';
+  $('admAiName').value=m?m.name:''; $('admAiEndpoint').value=m?m.endpoint:''; $('admAiKey').value=m?m.apiKey:''; $('admAiModel').value=m?m.model:''; $('admAiPreset').value='';
+}
+function initAiPresets(){
+  const sel=$('admAiPreset'); if(!sel) return;
+  sel.innerHTML='<option value="">— انتخاب —</option>'+AI_PRESETS.map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');
+  sel.onchange=()=>{ const i=sel.value; if(i==='') return; const p=AI_PRESETS[parseInt(i)]; $('admAiName').value=p.name; $('admAiEndpoint').value=p.endpoint; $('admAiModel').value=p.model; };
+}
+$('admAddAi').onclick=()=>openAdmAiForm(null);
+$('admAiCancel').onclick=()=>{ $('admAiForm').style.display='none'; editingAiId=null; };
+$('admAiSave').onclick=()=>{
+  const name=$('admAiName').value.trim(), endpoint=$('admAiEndpoint').value.trim(), apiKey=$('admAiKey').value.trim(), model=$('admAiModel').value.trim();
+  if(!name||!endpoint||!apiKey||!model){ toast('همه فیلدها را پر کن','⚠️'); return; }
+  const pm=AI_PRESETS.find(p=>p.endpoint===endpoint); const provider=pm?pm.provider:'Custom';
+  if(editingAiId){ const m=aiModels.find(x=>x.id===editingAiId); if(m){ m.name=name; m.endpoint=endpoint; m.apiKey=apiKey; m.model=model; m.provider=provider; } }
+  else { const id='m'+Date.now().toString(36); aiModels.push({id,name,provider,endpoint,apiKey,model}); if(!activeAiId){ activeAiId=id; saveActiveAi(); } }
+  saveAiModels(); updAiActiveBadge(); renderAdmAiList();
+  $('admAiForm').style.display='none'; editingAiId=null;
+  toast('✅ ذخیره شد','✅');
+};
+
+const KB=[
+  {keys:['ستاره','مثلث','star','delta'],a:'ستاره-مثلث: موتور ابتدا در ستاره (Y) با جریان کم راه‌اندازی، سپس با تایمر به مثلث (Δ) سوییچ می‌کند. KM1 اصلی، KM2 ستاره، KM3 مثلث. KM2 و KM3 با کنتاکت NC اینترلاک می‌شوند.'},
+  {keys:['کلید تبدیل','راه‌پله','2way'],a:'کلید تبدیل ۲way سه ترمینال دارد: com, a, b. برای کنترل از دو نقطه: L1 → com کلید اول؛ a و b کلید اول → a و b کلید دوم؛ com کلید دوم → لامپ → N.'},
+  {keys:['کنتاکتور','dol'],a:'مدار DOL: فاز → فیوز → استاپ (NC) → استارت (NO) → کنتاکتور → نول. کنتاکت کمکی NO موازی با استارت (نگهدارنده).'},
+  {keys:['rcd'],a:'RCD جریان نشتی (معمولاً ۳۰mA) را تشخیص می‌دهد. MCB اضافه‌بار/اتصال کوتاه.'},
+  {keys:['بی متال','اضافه بار'],a:'بی‌متال با گرمای ناشی از جریان اضافه بار قطع می‌کند. کنتاکت NC سری با ببین کنتاکتور.'},
+  {keys:['تایمر','timer'],a:'تایمر آن‌دلی: پس از تأخیر NO می‌بندد و NC باز می‌کند.'},
+  {keys:['اینورتر','vfd'],a:'VFD با تغییر فرکانس سرعت موتور را کنترل می‌کند.'},
+  {keys:['plc'],a:'PLC با زبان نردبانی: ورودی I، خروجی Q، تایمر T، شمارنده C.'},
+  {keys:['اینترلاک'],a:'اینترلاک: کنتاکت NC هر کنتاکتور سری با ببین کنتاکتور دیگر.'},
+  {keys:['iec','60204','استاندارد'],a:'IEC 60204-1: رنگ سیم L1 قهوه‌ای، L2 مشکی، L3 خاکستری، N آبی، PE سبز-زرد.'}
+];
+function searchKB(text){ const t=text.toLowerCase(); let best=null,bs=0; for(const e of KB){ let s=0; for(const k of e.keys) if(t.includes(k.toLowerCase())) s+=k.length; if(s>bs){bs=s;best=e;} } return bs>0?best.a:null; }
+function analyzeCircuit(){
+  const issues=[];
+  const hasSrc=comps.some(c=>c.def.source),hasLoad=comps.some(c=>c.def.isLoad||c.def.isCoil),hasProt=comps.some(c=>c.def.cat==='prot');
+  if(!hasSrc) issues.push({l:'err',m:'هیچ منبع فازی نیست. حداقل L1 اضافه کن.'});
+  if(!hasLoad&&comps.length>0) issues.push({l:'warn',m:'مصرف‌کننده نداری.'});
+  if(hasSrc&&hasLoad&&!hasProt) issues.push({l:'warn',m:'حفاظت نداری.'});
+  comps.forEach(c=>{ if(c.def.source) return; const cn=c.def.terminals.filter(x=>wires.some(w=>(w.from.cid===c.id&&w.from.tid===x.id)||(w.to.cid===c.id&&w.to.tid===x.id))); if(!cn.length) issues.push({l:'info',m:'قطعه '+c.tag+' ('+c.def.name+') به هیچ سیمی وصل نیست.'}); });
+  const live=comps.filter(c=>(c.def.isLoad&&(c.state.lit||c.state.running||c.state.on))||(c.def.isCoil&&c.state.energized));
+  if(live.length) issues.push({l:'ok',m:live.length+' عنصر فعال: '+live.map(c=>c.tag).join(', ')});
+  return issues;
+}
+function detectCircuitType(){
+  const has2way=comps.filter(c=>c.def.conducts==='switch2way').length;
+  const hasMotor3=comps.some(c=>c.def.isLoad==='motor3p'),hasSocket=comps.some(c=>c.def.isLoad==='socket');
+  const hasCoil=comps.some(c=>c.def.isCoil),hasTimer=comps.some(c=>c.def.isTimer),hasAuxNC=comps.some(c=>c.def.conducts==='auxNC');
+  const nCoils=comps.filter(c=>c.def.isCoil&&!c.def.isTimer).length;
+  if(has2way>=2) return {type:'2-way Switch',desc:'کنترل لامپ از دو نقطه.'};
+  if(hasMotor3&&nCoils>=3&&hasAuxNC) return {type:'Star-Delta',desc:'سه کنتاکتور + تایمر + اینترلاک.'};
+  if(hasMotor3&&nCoils>=2&&hasAuxNC) return {type:'Reversing',desc:'دو کنتاکتور با اینترلاک NC.'};
+  if(hasMotor3&&hasCoil) return {type:'DOL',desc:'مدار استارت-استاپ.'};
+  if(hasSocket) return {type:'Socket Circuit',desc:'پریز با فاز، نول، ارت.'};
+  if(hasTimer) return {type:'Timer Circuit',desc:'مدار فرمان با تأخیر.'};
+  if(hasCoil) return {type:'Contactor Control',desc:'مدار فرمان کنتاکتور.'};
+  if(comps.length===0) return {type:'خالی',desc:'هنوز قطعه‌ای نیست.'};
+  return {type:'General Circuit',desc:'مدار ساده.'};
+}
+function circuitContext(){ if(!comps.length) return 'تابلو خالی است.'; const list=comps.map(c=>c.tag+' ('+c.def.name+')').join(', '); const live=comps.filter(c=>(c.def.isLoad&&(c.state.lit||c.state.running||c.state.on))||(c.def.isCoil&&c.state.energized)).map(c=>c.tag); return 'قطعات: '+list+'. سیم‌ها: '+wires.length+'. فعال: '+(live.length?live.join(', '):'هیچ'); }
+
+let aiHistory=[];
+function aiAddMsg(role,text,cls=''){ const x=document.createElement('div'); x.className='ai-msg '+role+(cls?' '+cls:''); x.textContent=text; $('aiMsgs').appendChild(x); $('aiMsgs').scrollTop=$('aiMsgs').scrollHeight; }
+async function aiAsk(text){
+  text=text.trim(); if(!text) return;
+  aiAddMsg('user',text); aiHistory.push({role:'user',content:text});
+  const typing=document.createElement('div'); typing.className='ai-msg bot typing'; typing.textContent='... در حال فکر'; $('aiMsgs').appendChild(typing); $('aiMsgs').scrollTop=$('aiMsgs').scrollHeight;
+  let answer=null;
+  const activeModel=getActiveAI();
+  if(activeModel && activeModel.apiKey) answer=await callAI(text,aiHistory.slice(-6,-1));
+  if(!answer){ const kb=searchKB(text); if(kb) answer=kb; }
+  if(!answer && /تحلیل|مشکل|خطا|چک|analyze/.test(text)){ const issues=analyzeCircuit(); answer='تحلیل مدار:\n\n'+issues.map(i=>'• '+i.m).join('\n'); }
+  if(!answer) answer = activeModel ? 'سوالت را متوجه نشدم. یا مدل AI پاسخ نداد.' : 'مدل AI فعال نیست. پنل مدیریت → «مدل‌های هوش مصنوعی» → افزودن مدل. اما می‌توانم درباره ستاره-مثلث، DOL، RCD، تایمر، PLC و ... پاسخ بدم.';
+  typing.remove(); aiAddMsg('bot',answer); aiHistory.push({role:'assistant',content:answer});
+  unlock('ai_used'); addXP(3);
+}
+$('aiSendBtn').onclick=()=>{ const v=$('aiInput').value; $('aiInput').value=''; aiAsk(v); };
+$('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('aiSendBtn').click(); });
+$('aiAnalyzeBtn').onclick=()=>{ const issues=analyzeCircuit(); aiAddMsg('bot','تحلیل:\n'+issues.map(i=>'• '+i.m).join('\n'),'analyze '+(issues.some(i=>i.l==='err')?'err':issues.some(i=>i.l==='warn')?'warn':issues.some(i=>i.l==='ok')?'ok':'')); unlock('ai_used'); };
+$('aiDetectBtn').onclick=()=>{ const d=detectCircuitType(); aiAddMsg('bot','نوع: '+d.type+'\n'+d.desc,'analyze'); unlock('ai_used'); };
+$('aiClearBtn').onclick=()=>{ aiHistory=[]; $('aiMsgs').innerHTML=''; };
+$('aiManageBtn').onclick=()=>{ if(!adminLogged){ toast('ابتدا از 🛠️ وارد پنل مدیریت شو','🔒'); return; } $('btnAdmin').click(); };
+
+/* =====================================================================
+   13) EXPORT
+   ===================================================================== */
+function compToSVG(c){ const clone=c.svgEl.cloneNode(true); clone.setAttribute('width',c.def.w); clone.setAttribute('height',c.def.h); return new XMLSerializer().serializeToString(clone); }
+function buildExportSVG(){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  comps.forEach(c=>{ minX=Math.min(minX,c.x); minY=Math.min(minY,c.y); maxX=Math.max(maxX,c.x+c.def.w); maxY=Math.max(maxY,c.y+c.def.h); });
+  if(!isFinite(minX)){ minX=0; minY=0; maxX=400; maxY=300; }
+  const pad=80,titleH=130,W=maxX-minX+pad*2,H=maxY-minY+pad*2+titleH,ox=-minX+pad,oy=-minY+pad;
+  let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#fff"/><rect x="15" y="15" width="'+(W-30)+'" height="'+(H-30)+'" fill="none" stroke="#000" stroke-width="1.5"/>';
+  s+='<rect x="15" y="'+(H-15-titleH)+'" width="'+(W-30)+'" height="'+titleH+'" fill="#f8fafc" stroke="#000" stroke-width="1"/>';
+  wires.forEach(w=>{ const c1=comps.find(c=>c.id===w.from.cid), c2=comps.find(c=>c.id===w.to.cid); if(!c1||!c2) return; const t1=c1.terminals[w.from.tid], t2=c2.terminals[w.to.tid]; if(!t1||!t2) return; const x1=t1.x+ox,y1=t1.y+oy,x2=t2.x+ox,y2=t2.y+oy,midY=(y1+y2)/2; s+='<path d="M '+x1+' '+y1+' L '+x1+' '+midY+' L '+x2+' '+midY+' L '+x2+' '+y2+'" fill="none" stroke="'+(w.live?'#f59e0b':(w.color||'#64748b'))+'" stroke-width="1.5"/>'; });
+  comps.forEach(c=>{ s+='<g transform="translate('+(c.x+ox)+','+(c.y+oy)+')"><rect width="'+c.def.w+'" height="'+c.def.h+'" fill="#1e293b" stroke="#334155" stroke-width="1"/>'+compToSVG(c)+'<text x="0" y="-4" fill="#334155" font-size="11" font-weight="bold">'+c.tag+'</text></g>'; });
+  const tb={project:$('tbProject').value,designer:$('tbDesigner').value,date:$('tbDate').value,std:$('tbStd').value};
+  const ty=H-15-titleH+20;
+  s+='<text x="'+(W-30)+'" y="'+(ty+15)+'" fill="#000" font-size="16" font-weight="bold" text-anchor="end">'+tb.project+'</text>';
+  s+='<text x="'+(W-30)+'" y="'+(ty+45)+'" fill="#333" font-size="12" text-anchor="end">طراح: '+tb.designer+'</text>';
+  s+='<text x="'+(W-30)+'" y="'+(ty+70)+'" fill="#333" font-size="12" text-anchor="end">تاریخ: '+tb.date+'</text>';
+  s+='<text x="'+(W-30)+'" y="'+(ty+95)+'" fill="#333" font-size="12" text-anchor="end">استاندارد: '+tb.std+'</text>';
+  s+='<text x="30" y="'+(ty+15)+'" fill="#333" font-size="13" font-weight="bold">کارگاه برق صنعتی</text>';
+  s+='<text x="30" y="'+(ty+45)+'" fill="#333" font-size="11">قطعات: '+comps.length+' — سیم‌ها: '+wires.length+'</text>';
+  s+='<text x="30" y="'+(ty+70)+'" fill="#333" font-size="10">IEC 60617 | IEC 81346 | IEC 60204-1</text>';
+  s+='</svg>'; return s;
+}
+function downloadBlob(b,f){ const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=f; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); }
+$('exportSvgBtn').onclick=()=>{ downloadBlob(new Blob([buildExportSVG()],{type:'image/svg+xml'}),'kargah-'+Date.now()+'.svg'); unlock('export_png'); addXP(10); };
+$('exportPngBtn').onclick=()=>{ const svg=buildExportSVG(); const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})); const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); cv.width=img.width*2; cv.height=img.height*2; const ctx=cv.getContext('2d'); ctx.scale(2,2); ctx.drawImage(img,0,0); URL.revokeObjectURL(url); cv.toBlob(b=>{ downloadBlob(b,'kargah-'+Date.now()+'.png'); unlock('export_png'); addXP(10); },'image/png'); }; img.src=url; };
+$('exportPdfBtn').onclick=()=>{ const svg=buildExportSVG(); const w=window.open('','_blank'); if(!w){ toast('پاپ‌آپ را اجازه بده','⚠️'); return; } w.document.write('<!DOCTYPE html><html><head><title>PDF</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;font-family:Tahoma}svg{width:100%;height:auto}.tip{position:fixed;top:10px;right:10px;background:#1e293b;color:#fff;padding:8px 14px;border-radius:6px;font-size:12px}</style></head><body><div class="tip">Ctrl+P → Save as PDF</div>'+svg+'<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>'); w.document.close(); unlock('pdf_export'); addXP(10); };
+
+/* =====================================================================
+   14) SAVE/LOAD/AUTOSAVE
+   ===================================================================== */
+$('saveBtn').onclick=()=>{ downloadBlob(new Blob([JSON.stringify(collectData(),null,2)],{type:'application/json'}),'kargah-project-'+Date.now()+'.json'); unlock('save_project'); addXP(10); log('پروژه ذخیره شد'); };
+function loadProjectData(data){
+  clearAll(false);
+  (data.comps||[]).forEach(cd=>{ const c=addComp(cd.key,cd.x,cd.y,cd.tag,false); if(!c) return; c.id=cd.id; c.refTag=cd.refTag; c.state=cd.state||{}; c.delayMs=cd.delayMs; if(cd.id>=nextId) nextId=cd.id+1; updateCompSVG(c); });
+  wires=(data.wires||[]).map(w=>({...w}));
+  if(data.tb){ $('tbProject').value=data.tb.project||''; $('tbDesigner').value=data.tb.designer||''; $('tbDate').value=data.tb.date||''; $('tbStd').value=data.tb.std||''; }
+  redrawWires(); runSim(); updateBOM(); renderProps(); primePrev(); pushHistory(); setTimeout(fitToScreen,50);
+}
+$('loadBtn').onclick=()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ loadProjectData(JSON.parse(r.result)); log('پروژه بارگذاری شد'); }catch{ toast('فایل نامعتبر','❌'); } }; r.readAsText(f); }; inp.click(); };
+$('clearBtn').onclick=()=>{ if(!confirm('همه پاک شود؟')) return; clearAll(); updateBOM(); renderProps(); localStorage.removeItem(K.AUTO); };
+
+$('btnShare').onclick=()=>{
+  try{
+    const data=collectData();
+    const b64=b64Enc(JSON.stringify({p:{name:$('tbProject').value||'پروژه',data}}));
+    if(b64.length>35000){ toast('پروژه بزرگ است. از «💾 ذخیره در کتابخانه» → اشتراک استفاده کن','⚠️'); return; }
+    const url=location.origin+location.pathname+'#p='+b64;
+    if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>{ toast('🔗 لینک کپی شد','✅'); unlock('share_used'); addXP(10); });
+    else prompt('کپی:',url);
+  }catch(e){ toast('خطا','❌'); }
+};
+
+let saveTimer=null;
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ lsSet(K.AUTO,collectData()); $('autosaveInfo').textContent='💾 ذخیره شد '+new Date().toLocaleTimeString('fa-IR'); }catch{} },400); }
+window.addEventListener('beforeunload',()=>{ try{ lsSet(K.AUTO,collectData()); }catch{} });
+function tryRestoreAuto(){ const d=lsGet(K.AUTO,null); if(d && d.comps && d.comps.length){ loadProjectData(d); log('جلسه قبلی بازیابی شد'); return true; } return false; }
+
+/* =====================================================================
+   15) CABLE CALC
+   ===================================================================== */
+const AMPACITY=[{size:1.5,amps:14},{size:2.5,amps:20},{size:4,amps:27},{size:6,amps:34},{size:10,amps:46},{size:16,amps:61},{size:25,amps:80},{size:35,amps:99},{size:50,amps:119},{size:70,amps:151},{size:95,amps:182},{size:120,amps:210},{size:150,amps:240},{size:185,amps:275},{size:240,amps:320}];
+const BREAKERS=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630];
+$('btnCableCalc').onclick=()=>openModal('cableCalcModal');
+$('ccClose').onclick=()=>closeModal('cableCalcModal');
+$('ccCalc').onclick=()=>{
+  const P=parseFloat($('ccPower').value)||0,V=parseFloat($('ccVoltage').value)||220,PF=Math.max(0.1,parseFloat($('ccPF').value)||0.85),ph=parseInt($('ccPhase').value)||1;
+  if(P<=0){ $('ccResult').innerHTML='توان را وارد کن'; return; }
+  let I = ph===1 ? P/(V*PF) : P/(Math.sqrt(3)*V*PF);
+  I=I*1.25;
+  const br=BREAKERS.find(b=>b>=I)||BREAKERS[BREAKERS.length-1];
+  const wire=AMPACITY.find(w=>w.amps>=br)||AMPACITY[AMPACITY.length-1];
+  const colNote = ph===1 ? 'فاز: قهوه‌ای | نول: آبی | ارت: سبز-زرد' : 'L1: قهوه‌ای | L2: مشکی | L3: خاکستری | N: آبی | PE: سبز-زرد';
+  $('ccResult').innerHTML='جریان: <b>'+I.toFixed(1)+' A</b><br>کلید پیشنهادی: <b>'+br+' A</b><br>نمره سیم: <b>'+wire.size+' mm²</b> (ظرفیت '+wire.amps+' A)<br>'+colNote;
+  unlock('cable_calc'); addXP(5); soundDing();
+};
+
+/* =====================================================================
+   16) SETTINGS/ADMIN/MODALS
+   ===================================================================== */
+function applySettings(){ document.body.classList.toggle('light',settings.theme==='light'); document.body.classList.toggle('hide-tags',!settings.showTags); document.body.classList.toggle('no-grid',!settings.showGrid); buildPalette(); }
+function openSettings(){ $('setTheme').value=settings.theme; $('setSound').checked=settings.sound; $('setSnap').checked=settings.snap; $('setShowTags').checked=settings.showTags; $('setGrid').checked=settings.showGrid; $('setLeveled').checked=settings.leveled; $('setLevel').value=settings.level; openModal('settingsModal'); }
+function updSettings(){ settings.theme=$('setTheme').value; settings.sound=$('setSound').checked; settings.snap=$('setSnap').checked; settings.showTags=$('setShowTags').checked; settings.showGrid=$('setGrid').checked; settings.leveled=$('setLeveled').checked; settings.level=parseInt($('setLevel').value); lsSet(K.SET,settings); applySettings(); }
+['setTheme','setSound','setSnap','setShowTags','setGrid','setLeveled','setLevel'].forEach(id=>$(id).addEventListener('change',updSettings));
+$('btnSettings').onclick=openSettings;
+$('setClose').onclick=()=>closeModal('settingsModal');
+$('setReset').onclick=()=>{ settings={...DEF_SET}; lsSet(K.SET,settings); applySettings(); openSettings(); toast('تنظیمات بازگشت','🔄'); };
+
+$('btnAdmin').onclick=()=>{
+  $('adminLogin').style.display=adminLogged?'none':'block';
+  $('adminPanel').style.display=adminLogged?'block':'none';
+  if(adminLogged){ $('admUnlock').checked=adminState.unlockAll; $('admStats').textContent='قطعات:'+comps.length+' سیم:'+wires.length+' XP:'+xp+' دستاورد:'+achievements.length+'/'+ACH.length+' کتابخانه:'+library.length; renderAdmAiList(); }
+  openModal('adminModal');
+};
+$('adminLoginBtn').onclick=()=>{ if($('adminPass').value===adminState.password){ adminLogged=true; $('adminPass').value=''; $('btnAdmin').click(); } else toast('رمز اشتباه','❌'); };
+$('admSave').onclick=()=>{ adminState.unlockAll=$('admUnlock').checked; lsSet(K.ADMIN,adminState); buildPalette(); toast('ذخیره شد','✅'); };
+$('admSavePass').onclick=()=>{ const np=$('admNewPass').value.trim(); if(np.length<4){ toast('حداقل ۴ کاراکتر','⚠️'); return; } adminState.password=np; lsSet(K.ADMIN,adminState); $('admNewPass').value=''; toast('رمز تغییر کرد','🔑'); };
+$('admFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ loadProjectData(JSON.parse(r.result)); toast('پروژه آپلود شد','📂'); }catch{ toast('نامعتبر','❌'); } }; r.readAsText(f); e.target.value=''; };
+$('admClearAll').onclick=()=>{ if(!confirm('همه داده‌های محلی پاک شود؟')) return; Object.values(K).forEach(k=>localStorage.removeItem(k)); location.reload(); };
+$('admClose').onclick=()=>closeModal('adminModal');
+
+$('btnAch').onclick=()=>{ let h=''; ACH.forEach(a=>{ const got=achievements.includes(a.id); h+='<div class="ach-item'+(got?'':' locked')+'"><div class="icon">'+(got?a.icon:'🔒')+'</div><div><div class="t">'+a.t+'</div><div class="d">'+a.d+'</div></div></div>'; }); $('achList').innerHTML=h; openModal('achModal'); };
+$('achClose').onclick=()=>closeModal('achModal');
+$('btnHelp').onclick=()=>openModal('helpModal');
+$('helpClose').onclick=()=>closeModal('helpModal');
+$('btnProfile').onclick=openProfile;
+$('profClose').onclick=()=>closeModal('profileModal');
+$('publicProfClose').onclick=()=>closeModal('publicProfileModal');
+$('profSaveBtn').onclick=saveProfile;
+$('profAddCurrent').onclick=saveCurrentToLibrary;
+$('btnSaveLib').onclick=saveCurrentToLibrary;
+$('profShareBtn').onclick=shareProfile;
+$('profImportBtn').onclick=()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.comps){ loadProjectData(d); closeModal('profileModal'); toast('بارگذاری شد','📥'); } }catch{ toast('نامعتبر','❌'); } }; r.readAsText(f); }; inp.click(); };
+$('profExportAll').onclick=()=>{ if(!library.length){ toast('کتابخانه خالی','⚠️'); return; } downloadBlob(new Blob([JSON.stringify({profile,library,ts:Date.now()},null,2)],{type:'application/json'}),'kargah-library-'+Date.now()+'.json'); toast('کتابخانه صادر شد','📤'); };
+$('avatarPicker').onclick=e=>{ const b=e.target.closest('button[data-av]'); if(!b) return; profile.avatar=b.dataset.av; lsSet(K.PROFILE,profile); $('profAvEdit').textContent=profile.avatar; };
+
+$('btnTemplates').onclick=()=>{ let h=''; TEMPLATES.forEach(tp=>{ h+='<div class="tpl-item" data-id="'+tp.id+'"><div class="tt">'+tp.name+' <span style="color:#f59e0b;font-size:9px">'+LV[tp.level]+'</span></div><div class="td">'+tp.desc+'</div></div>'; }); $('tplList').innerHTML=h; $('tplList').querySelectorAll('.tpl-item').forEach(el=>el.onclick=()=>{ const id=el.dataset.id,tp=TEMPLATES.find(x=>x.id===id); $('tplDescTitle').textContent=tp.name; $('tplDescBody').textContent=tp.desc; closeModal('tplModal'); openModal('tplDescModal'); $('tplDescLoad').onclick=()=>{ loadTemplate(id); closeModal('tplDescModal'); }; }); openModal('tplModal'); };
+$('tplClose').onclick=()=>closeModal('tplModal');
+$('tplDescCancel').onclick=()=>closeModal('tplDescModal');
+$('tplDescLoad').onclick=()=>closeModal('tplDescModal');
+
+$('btnLessons').onclick=()=>{ let h=''; LESSONS.forEach(l=>{ h+='<div class="lesson-item'+(l._done?' done':'')+'" data-id="'+l.id+'"><div class="lt">'+l.title+(l._done?' ✅':'')+'</div><div class="ld">'+l.desc+'</div><div class="ll">سطح: '+LV[l.lv]+'</div></div>'; }); $('lessonList').innerHTML=h; $('lessonList').querySelectorAll('.lesson-item').forEach(el=>el.onclick=()=>{ loadLesson(el.dataset.id); closeModal('lessonModal'); }); openModal('lessonModal'); };
+$('lessonClose').onclick=()=>closeModal('lessonModal');
+
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('on'); }));
+
+$('btnFullscreen').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); };
+$('btnUndo').onclick=undo; $('btnRedo').onclick=redo;
+$('palSearch').addEventListener('input',e=>{ palFilter=e.target.value; buildPalette(); });
+$('btnPalMobile').onclick=()=>$('palette').classList.toggle('open');
+$('btnRightMobile').onclick=()=>$('rightPanel').classList.toggle('open');
+
+/* =====================================================================
+   17) INIT
+   ===================================================================== */
+applySettings();
+updHeader();
+$('tbDate').value=new Date().toLocaleDateString('fa-IR');
+initAiPresets();
+updAiActiveBadge();
+aiAddMsg('bot','سلام! 👋 من دستیار هوشمند کارگاه برق صنعتی هستم.\nمی‌تونم:\n• مدار را تحلیل کنم (🔍 تحلیل)\n• نوع مدار را تشخیص بدم\n• سوالات فنی جواب بدم\n\nبرای فعال کردن AI پیشرفته: پنل مدیریت 🛠️ → مدل‌های هوش مصنوعی → افزودن مدل.','analyze');
+applyView();
+if(!checkImportFromURL()){
+  if(!tryRestoreAuto()){ loadTemplate('t_lamp'); }
+  else { setTimeout(fitToScreen,100); }
+}
+log('سیستم آماده — از قالب‌ها یا پالت شروع کن');
