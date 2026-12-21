@@ -273,6 +273,7 @@ window.onerror = function(msg, src, line, col){
   <p>روی موبایل برای دیدن قطعات روی «🧰 قطعات» و برای پنل روی «📋 پنل» بزنید.</p>
   <p>سیم‌کشی: روی ترمینال اول کلیک (نارنجی می‌شود) و بعد ترمینال دوم.</p>
   <p>روی کلیدها (SW1، MCB، سلکتور، کلید تبدیل) کلیک کنید تا وضعیت عوض شود.</p>
+  <p><b>🔗 اشتراک لینکی:</b> payload اشتراک (رشتهٔ Base64 داخل hash) حداکثر ۶۰٬۰۰۰ نویسه ظرفیت دارد. طول کل URL کمی بیشتر است چون دامنه و مسیر برنامه هم اضافه می‌شود. برای پروژه‌های بزرگ‌تر از این سقف، از «📥 فایل» خروجی JSON بگیرید.</p>
   <button class="gray" id="helpClose">بستن</button>
 </div></div>
 
@@ -282,7 +283,7 @@ window.onerror = function(msg, src, line, col){
   <h3>🔌 محاسبه‌گر کابل</h3>
   <div class="prop-row"><label>توان (W)</label><input id="ccPower" type="number" value="3000"></div>
   <div class="prop-row"><label>ولتاژ</label><select id="ccVoltage"><option value="220">220</option><option value="380">380</option><option value="400">400</option></select></div>
-  <div class="prop-row"><label>PF</label><input id="ccPF" type="number" value="0.85" step="0.05"></div>
+  <div class="prop-row"><label>ضریب توان (۰٫۱ تا ۱)</label><input id="ccPF" type="number" value="0.85" step="0.05" min="0.1" max="1"></div>
   <div class="prop-row"><label>فاز</label><select id="ccPhase"><option value="1">۱ فاز</option><option value="3">۳ فاز</option></select></div>
   <button class="ok" id="ccCalc">محاسبه</button>
   <div id="ccResult" style="margin-top:10px;padding:10px;background:var(--bg);border-radius:6px;font-size:11px"></div>
@@ -302,7 +303,6 @@ try {
     _hasLS = true;
   }
 } catch(e){ _hasLS = false; }
-
 function safeGet(k){
   try { if(_hasLS) return window.localStorage.getItem(k); } catch(e){}
   return (k in _memStore) ? _memStore[k] : null;
@@ -324,14 +324,46 @@ var LV = { 1:'مبتدی', 2:'متوسط', 3:'پیشرفته' };
 var K = { SET:'k_set_v63', ADMIN:'k_adm_v63', ACH:'k_ach_v63', XP:'k_xp_v63', AIMODELS:'k_ai_models_v63', AIACTIVE:'k_ai_active_v63', AUTO:'k_auto_v63', PROFILE:'k_prof_v63', LIBRARY:'k_lib_v63' };
 var DEF_SET = { theme:'dark', sound:true, snap:false, showTags:true, showGrid:true, leveled:false, level:1 };
 
+var ALLOWED_COLORS = ['#a16207','#1f2937','#4b5563','#1d4ed8','#16a34a','#64748b','#f59e0b'];
+var MAX_COMPS = 500;
+var MAX_WIRES = 1000;
+var MAX_FILE_SIZE = 500000;
+var SHARE_LINK_MAX = 60000;
+var PROJECT_VERSION = 63;
+
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, function(m){
+    if(m === '&') return '&amp;';
+    if(m === '<') return '&lt;';
+    if(m === '>') return '&gt;';
+    if(m === '"') return '&quot;';
+    return '&#39;';
+  });
+}
+function escXml(s){
+  return String(s).replace(/[&<>"']/g, function(m){
+    if(m === '&') return '&amp;';
+    if(m === '<') return '&lt;';
+    if(m === '>') return '&gt;';
+    if(m === '"') return '&quot;';
+    return '&apos;';
+  });
+}
+
 function lsGet(k, def){
+  function clone(v){
+    if(Array.isArray(v)) return v.slice();
+    if(v && typeof v === 'object') return Object.assign({}, v);
+    return v;
+  }
   try{
     var raw = safeGet(k);
-    if(raw == null) return def;
+    if(raw == null) return clone(def);
     var parsed = JSON.parse(raw);
-    if(typeof def === 'object' && def){ return Object.assign({}, def, parsed); }
+    if(Array.isArray(def)) return Array.isArray(parsed) ? parsed : clone(def);
+    if(def && typeof def === 'object') return Object.assign({}, def, parsed);
     return parsed;
-  }catch(e){ return def; }
+  }catch(e){ return clone(def); }
 }
 function lsSet(k, v){ try{ safeSet(k, JSON.stringify(v)); }catch(e){} }
 
@@ -375,13 +407,11 @@ var C = {
   L3:{cat:'source',lv:2,name:'فاز L3',tag:'L3',w:50,h:50,phase:'L3',source:true,terminals:[{id:'t',x:25,y:48}],svg:function(){return '<circle cx="25" cy="25" r="20" fill="'+COLORS.L3+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">L3</text>';}},
   N:{cat:'source',lv:1,name:'نول N',tag:'N',w:50,h:50,phase:'N',source:true,terminals:[{id:'t',x:25,y:48}],svg:function(){return '<circle cx="25" cy="25" r="20" fill="'+COLORS.N+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">N</text>';}},
   PE:{cat:'source',lv:3,name:'ارت PE',tag:'PE',w:50,h:50,phase:'PE',source:true,terminals:[{id:'t',x:25,y:48}],svg:function(){return '<circle cx="25" cy="25" r="20" fill="'+COLORS.PE+'"/><text x="25" y="30" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">PE</text>';}},
-
   TR:mkC('ترانسفورماتور','TR',110,70,'always',[{id:'a',x:8,y:35},{id:'b',x:102,y:35}],'power',2),
   UZ:mkC('اینورتر VFD','UZ',110,80,'always',[{id:'a',x:8,y:15},{id:'b',x:8,y:35},{id:'c',x:8,y:55},{id:'u',x:102,y:20},{id:'v',x:102,y:40},{id:'w',x:102,y:60}],'power',3),
   UR:mkC('رکتیفایر','UR',90,60,'always',[{id:'in1',x:8,y:20},{id:'in2',x:8,y:40},{id:'p',x:82,y:20},{id:'n',x:82,y:40}],'power',3),
   C1:mkC('خازن','C',70,50,'always',[{id:'a',x:8,y:25},{id:'b',x:62,y:25}],'power',2),
   G:mkC('ژنراتور','G',90,70,'always',[{id:'a',x:8,y:35},{id:'b',x:82,y:35}],'power',3),
-
   F1:mkC('فیوز','F1',80,40,'always',[{id:'a',x:8,y:20},{id:'b',x:72,y:20}],'prot',1),
   Q1:mkC('کلید مینیاتوری','Q1',90,45,'switch',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'prot',2),
   Q3:mkC('کلید MCCB','Q3',100,55,'switch',[{id:'a',x:8,y:27},{id:'b',x:92,y:27}],'prot',3),
@@ -389,7 +419,6 @@ var C = {
   SPD:mkC('برقگیر SPD','F3',90,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'prot',3),
   F2:mkC('بی‌متال','F2',90,50,'overload',[{id:'a',x:8,y:25},{id:'b',x:82,y:25}],'prot',2),
   MPCB:mkC('کلید MPCB','Q4',110,60,'overload',[{id:'a',x:8,y:30},{id:'b',x:102,y:30}],'prot',3),
-
   SW1:{cat:'building',lv:1,name:'سوئیچ یک‌کلید',tag:'S1',w:80,h:45,conducts:'switch',terminals:[{id:'a',x:8,y:22},{id:'b',x:72,y:22}],svg:function(s){
     var closed = s.closed !== false;
     return '<line x1="10" y1="22" x2="30" y2="22" stroke="#94a3b8" stroke-width="2"/><line x1="50" y1="22" x2="70" y2="22" stroke="#94a3b8" stroke-width="2"/><line x1="30" y1="22" x2="'+(closed?'50':'42')+'" y2="'+(closed?'22':'32')+'" stroke="#22c55e" stroke-width="2.5"/>';
@@ -410,7 +439,6 @@ var C = {
     return '<circle cx="27" cy="35" r="18" fill="'+(s.lit?'#facc15':'#1e293b')+'" stroke="#94a3b8" stroke-width="2"/><line x1="17" y1="25" x2="37" y2="45" stroke="#94a3b8" stroke-width="1.5"/><line x1="37" y1="25" x2="17" y2="45" stroke="#94a3b8" stroke-width="1.5"/>';
   }},
   DIMMER:mkC('دیمر','S4',80,50,'switch',[{id:'a',x:8,y:25},{id:'b',x:72,y:25}],'building',2),
-
   S1:mkC('شاسی استارت NO','S1',100,50,'momentaryNO',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',1,null,{momentary:true}),
   S2:mkC('شاسی استاپ NC','S2',100,50,'momentaryNC',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',1,null,{momentary:true}),
   S3:mkC('استاپ اضطراری','S3',100,50,'momentaryNC',[{id:'a',x:8,y:25},{id:'b',x:92,y:25}],'control',3,null,{momentary:true}),
@@ -423,7 +451,6 @@ var C = {
   B2:mkC('فتوسل','B2',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
   SN:mkC('سنسور مجاورتی','SN',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',3),
   PIR:mkC('سنسور حرکتی','B1',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
-
   KM1:{cat:'contactor',lv:1,name:'ببین کنتاکتور',tag:'KM1',w:100,h:60,isCoil:true,terminals:[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],svg:function(s){
     return '<rect x="15" y="15" width="70" height="30" fill="none" stroke="'+(s.energized?'#22c55e':'#94a3b8')+'" stroke-width="2"/><text x="50" y="35" text-anchor="middle" fill="'+(s.energized?'#22c55e':'#94a3b8')+'" font-size="11" font-weight="bold">'+(s.energized?'⚡':'A1-A2')+'</text>';
   }},
@@ -433,14 +460,12 @@ var C = {
   KT:mkC('ببین تایمر','KT1',100,60,'always',[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],'contactor',3,null,{isCoil:true,isTimer:true,delayMs:1500}),
   KT_NO:mkC('کنتاکت تایمر NO','KT1.1',90,45,'timerNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
   KT_NC:mkC('کنتاکت تایمر NC','KT1.2',90,45,'timerNC',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
-
   M1:mkC('موتور ۳فاز','M1',110,90,'always',[{id:'u',x:20,y:10},{id:'v',x:55,y:10},{id:'w',x:90,y:10}],'load',2,'motor3p'),
   M2:mkC('موتور ۱فاز','M2',90,90,'always',[{id:'a',x:20,y:10},{id:'b',x:70,y:10}],'load',2,'motor1p'),
   HEATER:mkC('المنت گرمایی','E1',80,60,'always',[{id:'a',x:15,y:10},{id:'b',x:65,y:10}],'load',2,'heater'),
   YV:mkC('شیر برقی','YV',90,60,'always',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'load',3,'solenoid'),
   HA:mkC('بوق/آژیر','HA',70,60,'always',[{id:'a',x:8,y:30},{id:'b',x:62,y:30}],'load',2,'buzzer'),
   FAN:mkC('فن','M3',80,80,'always',[{id:'a',x:8,y:15},{id:'b',x:72,y:15}],'load',2,'fan'),
-
   PA:mkC('آمپرمتر','PA',80,60,'always',[{id:'a',x:8,y:30},{id:'b',x:72,y:30}],'measure',2),
   PV:mkC('ولت‌متر','PV',80,60,'always',[{id:'a',x:8,y:30},{id:'b',x:72,y:30}],'measure',2),
   PI:mkC('کنتور انرژی','PI',90,70,'always',[{id:'a',x:8,y:35},{id:'b',x:82,y:35}],'measure',3),
@@ -449,15 +474,9 @@ var C = {
 };
 
 var CATS = {
-  source:'🔌 منابع',
-  power:'⚡ قدرت و تبدیل',
-  prot:'🛡️ حفاظت',
-  building:'🏠 برق ساختمان',
-  control:'🎛️ فرمان صنعتی',
-  contactor:'⚡ کنتاکتور و تایمر',
-  load:'💡 مصرف‌کننده',
-  measure:'📊 اندازه‌گیری',
-  misc:'🔧 متفرقه'
+  source:'🔌 منابع', power:'⚡ قدرت و تبدیل', prot:'🛡️ حفاظت',
+  building:'🏠 برق ساختمان', control:'🎛️ فرمان صنعتی', contactor:'⚡ کنتاکتور و تایمر',
+  load:'💡 مصرف‌کننده', measure:'📊 اندازه‌گیری', misc:'🔧 متفرقه'
 };
 
 /* ================= دستاوردها و صدا ================= */
@@ -509,7 +528,10 @@ function toast(msg, icon){
   var box = $('toasts'); if(!box) return;
   var x = document.createElement('div');
   x.className = 'toast';
-  x.innerHTML = '<span>'+icon+'</span> '+msg;
+  var s = document.createElement('span');
+  s.textContent = icon;
+  x.appendChild(s);
+  x.appendChild(document.createTextNode(' ' + msg));
   box.appendChild(x);
   setTimeout(function(){ x.remove(); }, 2600);
 }
@@ -533,7 +555,19 @@ var palFilter = '';
 
 var canvasWrap = $('canvasWrap'), wireLayer = $('wireLayer'), statusBar = $('statusBar'), logEl = $('log'), scrollArea = $('scrollArea');
 
-function log(m){ if(!logEl) return; logEl.innerHTML = '['+new Date().toLocaleTimeString('fa-IR')+'] '+m+'<br>'+logEl.innerHTML; }
+function log(m){
+  if(!logEl) return;
+  var line = document.createElement('div');
+  line.textContent = '[' + new Date().toLocaleTimeString('fa-IR') + '] ' + m;
+  if(logEl.firstChild){
+    logEl.insertBefore(line, logEl.firstChild);
+  } else {
+    logEl.appendChild(line);
+  }
+  while(logEl.children.length > 50){
+    logEl.removeChild(logEl.lastChild);
+  }
+}
 function setStatus(m){ if(statusBar) statusBar.textContent = m; }
 function snapshot(){
   return JSON.stringify({
@@ -613,7 +647,13 @@ function buildPalette(){
       var locked = (c.lv || 1) > eff;
       var el = document.createElement('div');
       el.className = 'pal-item' + (locked ? ' locked' : '');
-      el.innerHTML = '<span>'+c.name+'</span><span style="display:flex;gap:4px;align-items:center"><span class="lv">'+(LV[c.lv]||'')+'</span><span class="tag">'+c.tag+'</span></span>';
+      el.textContent = '';
+      var s1 = document.createElement('span'); s1.textContent = c.name;
+      var s2 = document.createElement('span'); s2.style.cssText = 'display:flex;gap:4px;align-items:center';
+      var lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = LV[c.lv] || '';
+      var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = c.tag;
+      s2.appendChild(lv); s2.appendChild(tg);
+      el.appendChild(s1); el.appendChild(s2);
       el.onclick = function(){
         if(locked){ toast('در سطح بالاتر است','🔒'); return; }
         var vc = viewCenter();
@@ -803,7 +843,8 @@ function redrawWires(){
     var x1=t1.x, y1=t1.y, x2=t2.x, y2=t2.y, midY=(y1+y2)/2;
     var p = document.createElementNS(NS, 'path');
     p.setAttribute('d', 'M '+x1+' '+y1+' L '+x1+' '+midY+' L '+x2+' '+midY+' L '+x2+' '+y2);
-    p.setAttribute('stroke', w.live ? '#f59e0b' : (w.color || '#64748b'));
+    var strokeColor = w.live ? '#f59e0b' : (ALLOWED_COLORS.indexOf(w.color) >= 0 ? w.color : '#64748b');
+    p.setAttribute('stroke', strokeColor);
     p.setAttribute('stroke-width', 2);
     p.setAttribute('fill', 'none');
     wireLayer.appendChild(p);
@@ -996,7 +1037,7 @@ function updateBOM(){
   var a = $('bomArea'); if(!a) return;
   if(Object.keys(bom).length === 0){ a.innerHTML = '<div style="color:var(--muted);font-size:10px">خالی</div>'; return; }
   var h = '<table class="bom-table"><thead><tr><th>نام</th><th>تعداد</th></tr></thead><tbody>';
-  for(var k in bom) h += '<tr><td>'+k+'</td><td>'+bom[k]+'</td></tr>';
+  for(var k in bom) h += '<tr><td>'+escHtml(k)+'</td><td>'+bom[k]+'</td></tr>';
   h += '</tbody></table>';
   a.innerHTML = h;
 }
@@ -1004,8 +1045,8 @@ function renderProps(){
   var a = $('propArea'); if(!a) return;
   if(!selComp){ a.innerHTML = '<div style="color:var(--muted);font-size:10px">قطعه‌ای انتخاب نشده</div>'; return; }
   var c = selComp;
-  var h = '<div class="prop-row"><label>Tag</label><input id="pTag" value="'+c.tag+'"></div>';
-  if(['auxNO','auxNC','timerNO','timerNC'].indexOf(c.def.conducts) >= 0) h += '<div class="prop-row"><label>وابسته به</label><input id="pRef" value="'+(c.refTag||'')+'"></div>';
+  var h = '<div class="prop-row"><label>Tag</label><input id="pTag" value="'+escHtml(c.tag)+'"></div>';
+  if(['auxNO','auxNC','timerNO','timerNC'].indexOf(c.def.conducts) >= 0) h += '<div class="prop-row"><label>وابسته به</label><input id="pRef" value="'+escHtml(c.refTag||'')+'"></div>';
   if(c.def.isTimer) h += '<div class="prop-row"><label>تأخیر (ms)</label><input id="pDelay" type="number" value="'+(c.delayMs||c.def.delayMs||1500)+'"></div>';
   if(c.def.conducts === 'overload') h += '<div class="prop-row"><label>بی‌متال</label><select id="pTrip"><option value="0"'+(!c.state.tripped?' selected':'')+'>سالم</option><option value="1"'+(c.state.tripped?' selected':'')+'>تریپ</option></select></div>';
   if(c.def.conducts === 'switch' && !c.def.isTimer) h += '<div class="prop-row"><label>کلید</label><select id="pClosed"><option value="1"'+(c.state.closed!==false?' selected':'')+'>بسته</option><option value="0"'+(c.state.closed===false?' selected':'')+'>باز</option></select></div>';
@@ -1124,31 +1165,133 @@ function checkLesson(l){
 /* ================= ذخیره/بازکردن/پروفایل ================= */
 function collectData(){
   return {
-    v:63,
+    v:PROJECT_VERSION,
     comps: comps.map(function(c){ return { id:c.id, key:c.key, x:c.x, y:c.y, tag:c.tag, refTag:c.refTag, state:Object.assign({}, c.state), delayMs:c.delayMs }; }),
     wires: wires.map(function(w){ return Object.assign({}, w); }),
     tb: { project:$('tbProject').value, designer:$('tbDesigner').value, date:$('tbDate').value, std:$('tbStd').value }
   };
 }
-function loadProjectData(data){
-  clearAll(false);
-  (data.comps || []).forEach(function(cd){
-    var c = addComp(cd.key, cd.x, cd.y, cd.tag, false);
-    if(!c) return;
-    c.id = cd.id; c.refTag = cd.refTag; c.state = cd.state || {}; c.delayMs = cd.delayMs;
-    if(cd.id >= nextId) nextId = cd.id + 1;
-    updateCompSVG(c);
-  });
-  wires = (data.wires || []).map(function(w){ return Object.assign({}, w); });
-  if(data.tb){
-    $('tbProject').value = data.tb.project || '';
-    $('tbDesigner').value = data.tb.designer || '';
-    $('tbDate').value = data.tb.date || '';
-    $('tbStd').value = data.tb.std || '';
+function validateProjectData(data){
+  if(!data || typeof data !== 'object' || Array.isArray(data)) return 'فایل JSON معتبر نیست';
+  if(!Array.isArray(data.comps)) return 'فیلد comps پیدا نشد یا آرایه نیست';
+  if(data.comps.length > MAX_COMPS) return 'تعداد قطعات بیش از حد مجاز (' + MAX_COMPS + ')';
+  if(data.wires && !Array.isArray(data.wires)) return 'فیلد wires باید آرایه باشد';
+  if(data.wires && data.wires.length > MAX_WIRES) return 'تعداد سیم‌ها بیش از حد مجاز (' + MAX_WIRES + ')';
+
+  if(data.v !== undefined){
+    if(typeof data.v !== 'number' || !isFinite(data.v) || Math.floor(data.v) !== data.v) return 'فیلد v (نسخه) باید عدد صحیح باشد';
+    if(data.v > PROJECT_VERSION) return 'این فایل با نسخه‌ی جدیدتری (v' + data.v + ') ساخته شده — برنامه را به‌روز کن';
+    if(data.v < 1) return 'فیلد v نامعتبر است';
   }
-  redrawWires(); runSim(); updateBOM(); renderProps(); primePrev(); pushHistory();
-  setTimeout(fitToScreen, 50);
+
+  if(data.tb !== undefined){
+    if(typeof data.tb !== 'object' || data.tb === null || Array.isArray(data.tb)) return 'فیلد tb باید آبجکت باشد';
+    var tbFields = ['project','designer','date','std'];
+    for(var k = 0; k < tbFields.length; k++){
+      var val = data.tb[tbFields[k]];
+      if(val !== undefined && val !== null){
+        if(typeof val !== 'string') return 'فیلد tb.' + tbFields[k] + ' باید رشته باشد';
+        if(val.length > 500) return 'فیلد tb.' + tbFields[k] + ' بیش از حد طولانی است';
+      }
+    }
+  }
+
+  var idSet = new Set();
+  var compById = new Map();
+  for(var i = 0; i < data.comps.length; i++){
+    var c = data.comps[i];
+    if(!c || typeof c !== 'object' || Array.isArray(c)) return 'قطعه‌ی ' + i + ' معتبر نیست';
+    if(typeof c.id !== 'number' || !isFinite(c.id) || Math.floor(c.id) !== c.id || c.id < 1 || c.id > 1000000) return 'شناسه‌ی قطعه‌ی ' + i + ' معتبر نیست';
+    if(idSet.has(c.id)) return 'شناسه‌ی تکراری: ' + c.id;
+    idSet.add(c.id); compById.set(c.id, c);
+
+    if(typeof c.key !== 'string' || !c.key) return 'قطعه‌ی ' + i + ' فاقد کلید است';
+    if(!Object.prototype.hasOwnProperty.call(C, c.key)) return 'کلید قطعه‌ی «' + c.key + '» ناشناخته است';
+    if(typeof c.x !== 'number' || typeof c.y !== 'number' || !isFinite(c.x) || !isFinite(c.y)) return 'مختصات قطعه‌ی ' + i + ' معتبر نیست';
+    if(Math.abs(c.x) > 100000 || Math.abs(c.y) > 100000) return 'مختصات قطعه‌ی ' + i + ' خارج از محدوده';
+    if(c.tag !== undefined && c.tag !== null){
+      if(typeof c.tag !== 'string') return 'نام (tag) قطعه‌ی ' + i + ' باید رشته باشد';
+      if(c.tag.length > 50) return 'نام (tag) قطعه‌ی ' + i + ' بیش از حد طولانی است';
+    }
+    if(c.refTag !== undefined && c.refTag !== null){
+      if(typeof c.refTag !== 'string' || c.refTag.length > 50) return 'refTag قطعه‌ی ' + i + ' نامعتبر است';
+    }
+    if(c.delayMs !== undefined){
+      if(typeof c.delayMs !== 'number' || !isFinite(c.delayMs) || c.delayMs < 0 || c.delayMs > 600000) return 'delayMs قطعه‌ی ' + i + ' نامعتبر است';
+    }
+    if(c.state !== undefined){
+      if(c.state === null || typeof c.state !== 'object' || Array.isArray(c.state)) return 'state قطعه‌ی ' + i + ' نامعتبر است';
+    }
+  }
+
+  if(data.wires){
+    for(var j = 0; j < data.wires.length; j++){
+      var w = data.wires[j];
+      if(!w || typeof w !== 'object' || !w.from || !w.to) return 'سیم ' + j + ' ساختار معتبر ندارد';
+      if(typeof w.from.cid !== 'number' || typeof w.to.cid !== 'number') return 'شناسه‌ی سیم ' + j + ' معتبر نیست';
+      var c1 = compById.get(w.from.cid), c2 = compById.get(w.to.cid);
+      if(!c1) return 'سیم ' + j + ' به قطعه‌ی ناموجود (' + w.from.cid + ')';
+      if(!c2) return 'سیم ' + j + ' به قطعه‌ی ناموجود (' + w.to.cid + ')';
+      var d1 = C[c1.key], d2 = C[c2.key];
+      if(!d1.terminals.some(function(t){ return t.id === w.from.tid; })) return 'سیم ' + j + ': ترمینال ' + w.from.tid + ' در ' + c1.key + ' نیست';
+      if(!d2.terminals.some(function(t){ return t.id === w.to.tid; })) return 'سیم ' + j + ': ترمینال ' + w.to.tid + ' در ' + c2.key + ' نیست';
+      if(w.color !== undefined && w.color !== null){
+        if(typeof w.color !== 'string' || ALLOWED_COLORS.indexOf(w.color) < 0) return 'رنگ سیم ' + j + ' نامعتبر است';
+      }
+    }
+  }
+  return null;
 }
+
+function loadProjectData(data){
+  var err = validateProjectData(data);
+  if(err){ toast('❌ ' + err, '❌'); return false; }
+
+  var savedTb = {
+    project: $('tbProject').value,
+    designer: $('tbDesigner').value,
+    date: $('tbDate').value,
+    std: $('tbStd').value
+  };
+  var backup = snapshot();
+
+  try{
+    clearAll(false);
+    (data.comps || []).forEach(function(cd){
+      var c = addComp(cd.key, cd.x, cd.y, cd.tag, false);
+      if(!c) throw new Error('ساخت قطعه ناموفق: ' + cd.key);
+      c.id = cd.id; c.refTag = cd.refTag; c.state = cd.state || {}; c.delayMs = cd.delayMs;
+      if(cd.id >= nextId) nextId = cd.id + 1;
+      updateCompSVG(c);
+    });
+    wires = (data.wires || []).map(function(w){ return Object.assign({}, w); });
+
+    var tb = data.tb || {};
+    $('tbProject').value = tb.project || '';
+    $('tbDesigner').value = tb.designer || '';
+    $('tbDate').value = tb.date || '';
+    $('tbStd').value = tb.std || '';
+
+    redrawWires(); runSim(); updateBOM(); renderProps(); primePrev(); pushHistory();
+    setTimeout(fitToScreen, 50);
+    return true;
+  }catch(e){
+    try{
+      $('tbProject').value = savedTb.project;
+      $('tbDesigner').value = savedTb.designer;
+      $('tbDate').value = savedTb.date;
+      $('tbStd').value = savedTb.std;
+    }catch(eTb){}
+    try{
+      restore(backup);
+      toast('بارگذاری ناموفق: ' + e.message + ' — نقشه قبلی بازگشت', '⚠️');
+    }catch(e2){
+      toast('خطای جدی — برنامه را رفرش کن', '❌');
+    }
+    return false;
+  }
+}
+
 function downloadBlob(b, f){
   var u = URL.createObjectURL(b);
   var a = document.createElement('a');
@@ -1171,13 +1314,13 @@ function renderProfileProjects(){
     var cmp = (p.data && p.data.comps) ? p.data.comps.length : 0;
     var wc = (p.data && p.data.wires) ? p.data.wires.length : 0;
     h += '<div class="prof-proj'+(p.isPublic?' pub':'')+'">';
-    h += '<div style="font-weight:bold">'+(p.isPublic?'🌐 ':'🔒 ')+p.name+'</div>';
-    h += '<div style="font-size:10px;color:var(--muted)">'+(p.description||'—')+' — '+cmp+' قطعه، '+wc+' سیم</div>';
+    h += '<div style="font-weight:bold">'+(p.isPublic?'🌐 ':'🔒 ')+escHtml(p.name)+'</div>';
+    h += '<div style="font-size:10px;color:var(--muted)">'+escHtml(p.description||'—')+' — '+cmp+' قطعه، '+wc+' سیم</div>';
     h += '<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">';
-    h += '<button class="sm ok" data-act="load" data-id="'+p.id+'">📂 بارگذاری</button>';
-    h += '<button class="sm" data-act="toggle" data-id="'+p.id+'">'+(p.isPublic?'🔒 خصوصی':'🔓 عمومی')+'</button>';
-    h += '<button class="sm purple" data-act="share" data-id="'+p.id+'">🔗 اشتراک</button>';
-    h += '<button class="sm warn" data-act="del" data-id="'+p.id+'">🗑️</button>';
+    h += '<button class="sm ok" data-act="load" data-id="'+escHtml(p.id)+'">📂 بارگذاری</button>';
+    h += '<button class="sm" data-act="toggle" data-id="'+escHtml(p.id)+'">'+(p.isPublic?'🔒 خصوصی':'🔓 عمومی')+'</button>';
+    h += '<button class="sm purple" data-act="share" data-id="'+escHtml(p.id)+'">🔗 اشتراک</button>';
+    h += '<button class="sm warn" data-act="del" data-id="'+escHtml(p.id)+'">🗑️</button>';
     h += '</div></div>';
   });
   box.innerHTML = h;
@@ -1188,16 +1331,21 @@ function renderProfileProjects(){
     var entry = null;
     library.forEach(function(x){ if(x.id === id) entry = x; });
     if(!entry) return;
-    if(act === 'load'){ loadProjectData(entry.data); closeModal('profileModal'); toast('بارگذاری شد','📂'); }
-    else if(act === 'toggle'){ entry.isPublic = !entry.isPublic; lsSet(K.LIBRARY, library); renderProfileProjects(); }
-    else if(act === 'share'){
+    if(act === 'load'){
+      if(loadProjectData(entry.data)){
+        closeModal('profileModal');
+        toast('بارگذاری شد','📂');
+      }
+    } else if(act === 'toggle'){
+      entry.isPublic = !entry.isPublic; lsSet(K.LIBRARY, library); renderProfileProjects();
+    } else if(act === 'share'){
       var bundle = { p:{ name:entry.name, description:entry.description, data:entry.data } };
       var b64 = b64Enc(JSON.stringify(bundle));
+      if(b64.length > SHARE_LINK_MAX){ toast('پروژه برای اشتراک لینکی خیلی بزرگ است', '⚠️'); return; }
       var url = location.origin + location.pathname + '#p=' + b64;
       if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('🔗 لینک کپی شد','✅'); unlock('share_used'); addXP(10); });
       else prompt('کپی:', url);
-    }
-    else if(act === 'del'){
+    } else if(act === 'del'){
       if(!confirm('حذف شود؟')) return;
       library = library.filter(function(x){ return x.id !== id; });
       lsSet(K.LIBRARY, library); renderProfileProjects();
@@ -1218,7 +1366,7 @@ function getActiveAI(){
 function updAiActiveBadge(){
   var b = $('aiActiveBadge'); if(!b) return;
   var m = getActiveAI();
-  if(m) b.innerHTML = 'مدل فعال: <b>'+m.name+'</b> — '+(m.model||'');
+  if(m) b.innerHTML = 'مدل فعال: <b>'+escHtml(m.name)+'</b> — '+escHtml(m.model||'');
   else b.innerHTML = 'مدل فعال: <b>بدون مدل — از پنل مدیریت اضافه کن</b>';
 }
 function circuitContext(){
@@ -1319,17 +1467,18 @@ function buildExportSVG(){
     var t1=c1.terminals[w.from.tid], t2=c2.terminals[w.to.tid];
     if(!t1||!t2) return;
     var x1=t1.x+ox, y1=t1.y+oy, x2=t2.x+ox, y2=t2.y+oy, midY=(y1+y2)/2;
-    s += '<path d="M '+x1+' '+y1+' L '+x1+' '+midY+' L '+x2+' '+midY+' L '+x2+' '+y2+'" fill="none" stroke="'+(w.live?'#f59e0b':(w.color||'#64748b'))+'" stroke-width="1.5"/>';
+    var strokeColor = w.live ? '#f59e0b' : (ALLOWED_COLORS.indexOf(w.color) >= 0 ? w.color : '#64748b');
+    s += '<path d="M '+x1+' '+y1+' L '+x1+' '+midY+' L '+x2+' '+midY+' L '+x2+' '+y2+'" fill="none" stroke="'+escXml(strokeColor)+'" stroke-width="1.5"/>';
   });
   comps.forEach(function(c){
-    s += '<g transform="translate('+(c.x+ox)+','+(c.y+oy)+')"><rect width="'+c.def.w+'" height="'+c.def.h+'" fill="#1e293b" stroke="#334155" stroke-width="1"/>'+compToSVG(c)+'<text x="0" y="-4" fill="#334155" font-size="11" font-weight="bold">'+c.tag+'</text></g>';
+    s += '<g transform="translate('+(c.x+ox)+','+(c.y+oy)+')"><rect width="'+c.def.w+'" height="'+c.def.h+'" fill="#1e293b" stroke="#334155" stroke-width="1"/>'+compToSVG(c)+'<text x="0" y="-4" fill="#334155" font-size="11" font-weight="bold">'+escXml(c.tag)+'</text></g>';
   });
   var tb = { project:$('tbProject').value, designer:$('tbDesigner').value, date:$('tbDate').value, std:$('tbStd').value };
   var ty = H-15-titleH+20;
-  s += '<text x="'+(W-30)+'" y="'+(ty+15)+'" fill="#000" font-size="16" font-weight="bold" text-anchor="end">'+tb.project+'</text>';
-  s += '<text x="'+(W-30)+'" y="'+(ty+45)+'" fill="#333" font-size="12" text-anchor="end">طراح: '+tb.designer+'</text>';
-  s += '<text x="'+(W-30)+'" y="'+(ty+70)+'" fill="#333" font-size="12" text-anchor="end">تاریخ: '+tb.date+'</text>';
-  s += '<text x="'+(W-30)+'" y="'+(ty+95)+'" fill="#333" font-size="12" text-anchor="end">استاندارد: '+tb.std+'</text>';
+  s += '<text x="'+(W-30)+'" y="'+(ty+15)+'" fill="#000" font-size="16" font-weight="bold" text-anchor="end">'+escXml(tb.project)+'</text>';
+  s += '<text x="'+(W-30)+'" y="'+(ty+45)+'" fill="#333" font-size="12" text-anchor="end">طراح: '+escXml(tb.designer)+'</text>';
+  s += '<text x="'+(W-30)+'" y="'+(ty+70)+'" fill="#333" font-size="12" text-anchor="end">تاریخ: '+escXml(tb.date)+'</text>';
+  s += '<text x="'+(W-30)+'" y="'+(ty+95)+'" fill="#333" font-size="12" text-anchor="end">استاندارد: '+escXml(tb.std)+'</text>';
   s += '<text x="30" y="'+(ty+15)+'" fill="#333" font-size="13" font-weight="bold">کارگاه برق صنعتی</text>';
   s += '<text x="30" y="'+(ty+45)+'" fill="#333" font-size="11">قطعات: '+comps.length+' — سیم‌ها: '+wires.length+'</text>';
   s += '</svg>';
@@ -1350,7 +1499,9 @@ function scheduleSave(){
 }
 function tryRestoreAuto(){
   var d = lsGet(K.AUTO, null);
-  if(d && d.comps && d.comps.length){ loadProjectData(d); log('جلسه قبلی بازیابی شد'); return true; }
+  if(d && d.comps && d.comps.length){
+    if(loadProjectData(d)){ log('جلسه قبلی بازیابی شد'); return true; }
+  }
   return false;
 }
 
@@ -1431,7 +1582,7 @@ function bindUI(){
     if(!aiModels.length){ list.innerHTML = '<div style="color:var(--muted);font-size:10px">مدلی نیست</div>'; return; }
     var h = '';
     aiModels.forEach(function(m){
-      h += '<div style="border:1px solid var(--border);padding:6px;border-radius:6px;margin-bottom:4px;font-size:10px"><b>'+m.name+'</b> — '+(m.model||'')+' <button class="sm warn" data-del-ai="'+m.id+'">🗑️</button></div>';
+      h += '<div style="border:1px solid var(--border);padding:6px;border-radius:6px;margin-bottom:4px;font-size:10px"><b>'+escHtml(m.name)+'</b> — '+escHtml(m.model||'')+' <button class="sm warn" data-del-ai="'+escHtml(m.id)+'">🗑️</button></div>';
     });
     list.innerHTML = h;
     list.onclick = function(e){
@@ -1450,7 +1601,7 @@ function bindUI(){
     var h = '';
     ACH.forEach(function(a){
       var got = achievements.indexOf(a.id) >= 0;
-      h += '<div class="ach-item'+(got?'':' locked')+'"><div class="icon">'+(got?a.icon:'🔒')+'</div><div><div style="font-weight:bold">'+a.t+'</div><div style="font-size:10px;color:var(--muted)">'+a.d+'</div></div></div>';
+      h += '<div class="ach-item'+(got?'':' locked')+'"><div class="icon">'+(got?a.icon:'🔒')+'</div><div><div style="font-weight:bold">'+escHtml(a.t)+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(a.d)+'</div></div></div>';
     });
     $('achList').innerHTML = h;
     openModal('achModal');
@@ -1462,7 +1613,7 @@ function bindUI(){
   $('btnTemplates').onclick = function(){
     var h = '';
     TEMPLATES.forEach(function(tp){
-      h += '<div class="tpl-item" data-id="'+tp.id+'"><div style="font-weight:bold">'+tp.name+' — '+LV[tp.level]+'</div><div style="font-size:10px;color:var(--muted)">'+tp.desc+'</div></div>';
+      h += '<div class="tpl-item" data-id="'+escHtml(tp.id)+'"><div style="font-weight:bold">'+escHtml(tp.name)+' — '+LV[tp.level]+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(tp.desc)+'</div></div>';
     });
     $('tplList').innerHTML = h;
     $('tplList').onclick = function(e){
@@ -1477,7 +1628,7 @@ function bindUI(){
   $('btnLessons').onclick = function(){
     var h = '';
     LESSONS.forEach(function(l){
-      h += '<div class="lesson-item" data-id="'+l.id+'"><div style="font-weight:bold">'+l.title+'</div><div style="font-size:10px;color:var(--muted)">'+l.desc+'</div></div>';
+      h += '<div class="lesson-item" data-id="'+escHtml(l.id)+'"><div style="font-weight:bold">'+escHtml(l.title)+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(l.desc)+'</div></div>';
     });
     $('lessonList').innerHTML = h;
     $('lessonList').onclick = function(e){
@@ -1522,6 +1673,10 @@ function bindUI(){
     var pubs = library.filter(function(x){ return x.isPublic; });
     if(!pubs.length){ toast('ابتدا یک پروژه را عمومی کن','⚠️'); return; }
     var b64 = b64Enc(JSON.stringify({ profile:profile, projects:pubs }));
+    if(b64.length > SHARE_LINK_MAX){
+      toast('پروفایل عمومی برای اشتراک لینکی خیلی بزرگ است (' + b64.length + ' / ' + SHARE_LINK_MAX + ' نویسه). هر پروژه را از کتابخانه بارگذاری کن و با «📥 فایل» به‌صورت JSON جداگانه ذخیره کن.', '⚠️');
+      return;
+    }
     var url = location.origin + location.pathname + '#u=' + b64;
     if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('🌐 لینک عمومی کپی شد','✅'); unlock('public_shared'); addXP(20); });
     else prompt('کپی:', url);
@@ -1530,6 +1685,10 @@ function bindUI(){
 
   $('btnShare').onclick = function(){
     var b64 = b64Enc(JSON.stringify({ p:{ name:$('tbProject').value||'پروژه', data:collectData() } }));
+    if(b64.length > SHARE_LINK_MAX){
+      toast('پروژه برای اشتراک لینکی خیلی بزرگ است (' + b64.length + ' / ' + SHARE_LINK_MAX + ' نویسه). از «📥 فایل» خروجی JSON بگیرید.', '⚠️');
+      return;
+    }
     var url = location.origin + location.pathname + '#p=' + b64;
     if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('🔗 لینک کپی شد','✅'); unlock('share_used'); addXP(10); });
     else prompt('کپی:', url);
@@ -1544,8 +1703,18 @@ function bindUI(){
     inp.type = 'file'; inp.accept = '.json';
     inp.onchange = function(){
       var f = inp.files[0]; if(!f) return;
+      if(f.size > MAX_FILE_SIZE){
+        toast('فایل بیش از حد بزرگ است (حداکثر ۵۰۰ کیلوبایت)', '❌');
+        return;
+      }
       var r = new FileReader();
-      r.onload = function(){ try{ loadProjectData(JSON.parse(r.result)); }catch(e){ toast('فایل نامعتبر','❌'); } };
+      r.onload = function(){
+        try{
+          if(loadProjectData(JSON.parse(r.result))){
+            log('پروژه بارگذاری شد');
+          }
+        }catch(e){ toast('فایل نامعتبر','❌'); }
+      };
       r.readAsText(f);
     };
     inp.click();
@@ -1586,8 +1755,11 @@ function bindUI(){
   $('btnCableCalc').onclick = function(){ openModal('cableCalcModal'); };
   $('ccClose').onclick = function(){ closeModal('cableCalcModal'); };
   $('ccCalc').onclick = function(){
-    var P = parseFloat($('ccPower').value)||0, V = parseFloat($('ccVoltage').value)||220, PF = Math.max(0.1, parseFloat($('ccPF').value)||0.85), ph = parseInt($('ccPhase').value,10)||1;
+    var P = parseFloat($('ccPower').value)||0, V = parseFloat($('ccVoltage').value)||220, PF = parseFloat($('ccPF').value)||0.85, ph = parseInt($('ccPhase').value,10)||1;
     if(P <= 0){ $('ccResult').innerHTML = 'توان را وارد کن'; return; }
+    var pfClamped = false;
+    if(PF < 0.1){ PF = 0.1; pfClamped = true; }
+    if(PF > 1.0){ PF = 1.0; pfClamped = true; }
     var I = ph === 1 ? P/(V*PF) : P/(Math.sqrt(3)*V*PF);
     I = I * 1.25;
     var breakers = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630];
@@ -1596,7 +1768,11 @@ function bindUI(){
     var wiresA = [{s:1.5,a:14},{s:2.5,a:20},{s:4,a:27},{s:6,a:34},{s:10,a:46},{s:16,a:61},{s:25,a:80},{s:35,a:99},{s:50,a:119}];
     var wsize = 50;
     for(var j=0;j<wiresA.length;j++){ if(wiresA[j].a >= br){ wsize = wiresA[j].s; break; } }
-    $('ccResult').innerHTML = 'جریان: <b>'+I.toFixed(1)+' A</b><br>کلید: <b>'+br+' A</b><br>نمره سیم: <b>'+wsize+' mm²</b>';
+    var out = '';
+    if(pfClamped) out += '<div style="color:#f59e0b;margin-bottom:6px">⚠️ ضریب توان باید ۰٫۱ تا ۱ باشد — مقدار ' + PF.toFixed(2) + ' استفاده شد.</div>';
+    out += 'جریان: <b>'+I.toFixed(1)+' A</b><br>کلید پیشنهادی: <b>'+br+' A</b><br>نمره سیم: <b>'+wsize+' mm²</b>';
+    out += '<div style="font-size:9px;color:var(--muted);margin-top:8px">⚠️ تخمین آموزشی — جدول آمپاسیتی این برنامه تأییدنشده بر اساس استاندارد است. برای طراحی واقعی از مبحث ۱۳ یا IEC 60364-5-52 استفاده کن.</div>';
+    $('ccResult').innerHTML = out;
     unlock('cable_calc'); addXP(5); soundDing();
   };
 
@@ -1642,33 +1818,51 @@ function bootApp(){
 
     var h = location.hash;
     var loadedFromLink = false;
+
     if(h.indexOf('#p=') === 0){
-      try{
-        var d = JSON.parse(b64Dec(h.slice(3)));
-        var pr = d.p || d;
-        if(pr && pr.data){ loadProjectData(pr.data); loadedFromLink = true; toast('پروژه اشتراکی بارگذاری شد','📥'); }
-      }catch(e){ toast('لینک نامعتبر','❌'); }
+      var hBody = h.slice(3);
       history.replaceState(null, '', location.pathname);
+      if(hBody.length > SHARE_LINK_MAX){
+        toast('لینک اشتراکی بیش از حد بزرگ است', '❌');
+      } else {
+        try{
+          var d = JSON.parse(b64Dec(hBody));
+          var pr = d.p || d;
+          if(pr && pr.data && loadProjectData(pr.data)){
+            loadedFromLink = true;
+            toast('پروژه اشتراکی بارگذاری شد','📥');
+          }
+        }catch(e){ toast('لینک نامعتبر','❌'); }
+      }
     } else if(h.indexOf('#u=') === 0){
-      try{
-        var bundle = JSON.parse(b64Dec(h.slice(3)));
-        var p = bundle.profile || {};
-        var projects = bundle.projects || [];
-        var html = '<div class="prof-head"><div class="prof-av">'+(p.avatar||'⚡')+'</div><div><div style="font-weight:bold;font-size:14px">'+(p.name||'کاربر')+'</div><div style="font-size:10px;color:var(--muted)">'+(p.bio||'')+'</div><div style="font-size:10px;color:var(--accent)">'+(p.contact||'')+'</div></div></div>';
-        projects.forEach(function(prj){
-          html += '<div class="prof-proj pub"><div style="font-weight:bold">'+prj.name+'</div><div style="font-size:10px;color:var(--muted)">'+(prj.description||'')+'</div><div style="margin-top:6px"><button class="sm ok" data-load-id="'+prj.id+'">📥 بارگذاری</button></div></div>';
-        });
-        $('publicProfileContent').innerHTML = html;
-        $('publicProfileContent').onclick = function(e){
-          var b = e.target.closest ? e.target.closest('button[data-load-id]') : null;
-          if(!b) return;
-          var id = b.dataset.loadId;
-          projects.forEach(function(prj){ if(prj.id === id){ loadProjectData(prj.data); closeModal('publicProfileModal'); } });
-        };
-        openModal('publicProfileModal');
-        loadedFromLink = true;
-      }catch(e){ toast('لینک نامعتبر','❌'); }
+      var uBody = h.slice(3);
       history.replaceState(null, '', location.pathname);
+      if(uBody.length > SHARE_LINK_MAX){
+        toast('لینک پروفایل بیش از حد بزرگ است', '❌');
+      } else {
+        try{
+          var bundle = JSON.parse(b64Dec(uBody));
+          var p = bundle.profile || {};
+          var projects = bundle.projects || [];
+          var html = '<div class="prof-head"><div class="prof-av">'+escHtml(p.avatar||'⚡')+'</div><div><div style="font-weight:bold;font-size:14px">'+escHtml(p.name||'کاربر')+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(p.bio||'')+'</div><div style="font-size:10px;color:var(--accent)">'+escHtml(p.contact||'')+'</div></div></div>';
+          projects.forEach(function(prj){
+            html += '<div class="prof-proj pub"><div style="font-weight:bold">'+escHtml(prj.name)+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(prj.description||'')+'</div><div style="margin-top:6px"><button class="sm ok" data-load-id="'+escHtml(prj.id)+'">📥 بارگذاری</button></div></div>';
+          });
+          $('publicProfileContent').innerHTML = html;
+          $('publicProfileContent').onclick = function(e){
+            var b = e.target.closest ? e.target.closest('button[data-load-id]') : null;
+            if(!b) return;
+            var id = b.dataset.loadId;
+            projects.forEach(function(prj){
+              if(prj.id === id && loadProjectData(prj.data)){
+                closeModal('publicProfileModal');
+              }
+            });
+          };
+          openModal('publicProfileModal');
+          loadedFromLink = true;
+        }catch(e){ toast('لینک نامعتبر','❌'); }
+      }
     }
 
     if(!loadedFromLink){
