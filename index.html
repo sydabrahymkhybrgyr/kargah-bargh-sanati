@@ -201,6 +201,36 @@ h4{font-size:11px;letter-spacing:.1px;margin:16px 0 7px;color:var(--muted)}
 }
 @media(max-width:420px){.brand{min-width:126px}.brand-copy small{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xpbadge{display:none}.toolbar button{font-size:10px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#lessonModal .modal-box{max-width:980px}
+.lesson-intro{padding:12px 14px;border:1px solid rgba(56,189,248,.28);background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;margin-bottom:12px}
+.lesson-search{width:100%;min-height:42px;padding:9px 12px;margin:0 0 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;font:inherit}
+.lesson-card{border:1px solid var(--border);border-radius:14px;margin:0 0 10px;background:color-mix(in srgb,var(--panel2) 55%,transparent);overflow:hidden}
+.lesson-card[hidden]{display:none!important}
+.lesson-card summary{cursor:pointer;list-style:none;padding:14px;display:flex;align-items:flex-start;gap:12px}
+.lesson-card summary::-webkit-details-marker{display:none}
+.lesson-num{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-weight:bold}
+.lesson-summary-copy{flex:1;min-width:0}.lesson-summary-copy strong{display:block;font-size:13px;margin-bottom:4px}.lesson-summary-copy small{display:block;color:var(--muted);line-height:1.7}
+.lesson-badge{white-space:nowrap;color:var(--accent);font-size:10px;padding:5px 8px;border:1px solid var(--border);border-radius:999px}
+.lesson-detail{padding:0 14px 15px;border-top:1px solid var(--border);line-height:1.9}
+.lesson-detail h4{margin:12px 0 5px}.lesson-detail ul{padding-right:20px;color:var(--text)}.lesson-detail li{margin:3px 0}
+.lesson-flow{padding:10px 12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;color:var(--accent);line-height:1.9}
+.lesson-caution{padding:10px 12px;margin:10px 0;background:rgba(249,115,22,.09);border-right:3px solid var(--warn);border-radius:8px;color:var(--text)}
+.lesson-refs{display:flex;flex-wrap:wrap;gap:7px}.lesson-refs a{display:inline-flex;align-items:center;min-height:34px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;color:var(--accent);text-decoration:none}
+.lesson-refs a:hover{border-color:var(--accent);background:var(--panel2)}
+.lesson-quiz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px;background:var(--panel2);border-radius:10px;margin-top:10px}
+.lesson-quiz select{min-height:38px;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font:inherit}
+.lesson-quiz-result{grid-column:1/-1;min-height:1.5em;color:var(--muted)}
+.mobile-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mobileScrim{display:none}
+@media(max-width:820px){
+  #lessonModal .modal-box{max-height:92dvh;padding:14px}
+  .lesson-card summary{padding:12px}.lesson-badge{font-size:9px}
+  #toasts{bottom:88px;max-width:calc(100vw - 20px)}
+  #mobileScrim.on{display:block;position:fixed;inset:58px 0 0;border:0;padding:0;background:rgba(1,8,18,.56);z-index:450}
+  #palette,#rightPanel{z-index:500}
+  .mobile-hide{display:none!important}
+}
+@media(max-width:480px){.lesson-badge{display:none}.lesson-quiz{grid-template-columns:1fr}.lesson-quiz-result{grid-column:1}}
 </style>
 
 <style id="vnext-print">
@@ -221,17 +251,18 @@ window.onerror = function(msg, src, line, col){
   <div class="brand"><span class="brand-mark" aria-hidden="true">⚡</span><span class="brand-copy"><b>کارگاه برق</b><small>آزمایشگاه آموزشی مدارهای صنعتی</small></span></div>
   <div class="spacer"></div>
   <div class="xpbadge" id="xpText">0 XP</div>
-  <button class="hbtn" id="btnUndo" title="واگرد · Ctrl+Z" aria-label="واگرد · Ctrl+Z">↶</button>
-  <button class="hbtn" id="btnRedo" title="ازنو · Ctrl+Y" aria-label="ازنو · Ctrl+Y">↷</button>
-  <button class="hbtn" id="btnAch" title="دستاوردها" aria-label="دستاوردها">🏆 <span id="achCount">0/0</span></button>
-  <button class="hbtn" id="btnProfile" title="پروفایل و پروژه‌ها" aria-label="پروفایل و پروژه‌ها">👤</button>
-  <button class="hbtn" id="btnShare" title="ساخت پیوند اشتراک" aria-label="ساخت پیوند اشتراک">🔗</button>
-  <button class="hbtn" id="btnFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button>
-  <button class="hbtn" id="btnHelp" title="راهنما و میانبرها" aria-label="راهنما و میانبرها">❓</button>
-  <button class="hbtn" id="btnSettings" title="تنظیمات" aria-label="تنظیمات">⚙️</button>
-  <button class="hbtn" id="btnAdmin">🛠️</button>
-  <button class="hbtn mobile-toggle" id="btnPalMobile">🧰 قطعات</button>
-  <button class="hbtn mobile-toggle" id="btnRightMobile">📋 پنل</button>
+  <button class="hbtn mobile-hide" id="btnUndo" title="واگرد · Ctrl+Z" aria-label="واگرد · Ctrl+Z">↶</button>
+  <button class="hbtn mobile-hide" id="btnRedo" title="ازنو · Ctrl+Y" aria-label="ازنو · Ctrl+Y">↷</button>
+  <button class="hbtn mobile-hide" id="btnAch" title="دستاوردها" aria-label="دستاوردها">🏆 <span id="achCount">0/0</span></button>
+  <button class="hbtn mobile-hide" id="btnProfile" title="پروفایل و پروژه‌ها" aria-label="پروفایل و پروژه‌ها">👤</button>
+  <button class="hbtn mobile-hide" id="btnShare" title="ساخت پیوند اشتراک" aria-label="ساخت پیوند اشتراک">🔗</button>
+  <button class="hbtn mobile-hide" id="btnFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button>
+  <button class="hbtn mobile-hide" id="btnHelp" title="راهنما و میانبرها" aria-label="راهنما و میانبرها">❓</button>
+  <button class="hbtn mobile-hide" id="btnSettings" title="تنظیمات" aria-label="تنظیمات">⚙️</button>
+  <button class="hbtn mobile-hide" id="btnAdmin">🛠️</button>
+  <button class="hbtn mobile-toggle" id="btnMoreMobile" aria-label="امکانات بیشتر">⋯ بیشتر</button>
+  <button class="hbtn mobile-toggle" id="btnPalMobile" aria-expanded="false">🧰 قطعات</button>
+  <button class="hbtn mobile-toggle" id="btnRightMobile" aria-expanded="false">📋 پنل</button>
 </header>
 
 <div id="app">
@@ -256,11 +287,11 @@ window.onerror = function(msg, src, line, col){
     </div>
     <div id="scrollArea"><div id="canvasWrap"><svg id="wireLayer"></svg></div></div>
     <div id="zoomControls">
-      <button id="zoomOut">−</button>
+      <button id="zoomOut" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">−</button>
       <div id="zoomPct">100%</div>
-      <button id="zoomIn">+</button>
-      <button id="zoomFit">⛶</button>
-      <button id="zoomReset">⌂</button>
+      <button id="zoomIn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">+</button>
+      <button id="zoomFit" title="جا دادن نقشه در قاب" aria-label="جا دادن نقشه در قاب">⛶</button>
+      <button id="zoomReset" title="نمای ۱۰۰٪" aria-label="بازنشانی بزرگ‌نمایی به ۱۰۰ درصد">⌂</button>
     </div>
     <div id="autosaveInfo">آماده</div>
     <div id="sdBadge"><b>⭐ ستاره-مثلث:</b> <span id="sdState">—</span></div>
@@ -298,6 +329,8 @@ window.onerror = function(msg, src, line, col){
     </div>
   </aside>
 </div>
+
+<button id="mobileScrim" aria-label="بستن پنل کناری"></button>
 
 <div class="modal" id="settingsModal"><div class="modal-box">
   <h3>⚙️ تنظیمات</h3>
@@ -377,11 +410,34 @@ window.onerror = function(msg, src, line, col){
   <p>دادهٔ پروژه و تنظیمات در مرورگر شما ذخیره می‌شود و حساب کاربری/همگام‌سازی ابری وجود ندارد. اگر در بخش مدل‌های AI کلید API وارد کنید، کلید در فضای ذخیره‌سازی همین مرورگر نگه‌داری و درخواست مستقیماً از مرورگر به سرویس‌دهنده ارسال می‌شود؛ برای دادهٔ محرمانه از آن استفاده نکنید.</p>
   <p><b>محاسبه‌گر کابل صرفاً تخمین آموزشی است.</b> جدول آمپاسیتی آن تأیید استانداردی نشده و برای انتخاب کابل، کلید یا طراحی واقعی قابل استناد نیست.</p>
   <p><b>اشتراک لینکی:</b> payload (رشتهٔ Base64 داخل hash) حداکثر ۶۰٬۰۰۰ نویسه است؛ برای پروژهٔ بزرگ‌تر از «📥 فایل» خروجی JSON بگیرید.</p>
+  <p><b>منابع درس‌های سناریومحور:</b> مبحث ۱۳ در صفحهٔ رسمی دفتر مقررات ملی، ویرایش سوم ۱۳۹۵ را نشان می‌دهد؛ این نسخه را به‌عنوان تضمین آخرین الزام جاری تلقی نکنید و ابلاغ‌های روز را برای پروژه کنترل کنید. صفحات IEC بررسی‌شده شامل IEC 60364-1:2025، IEC 61439-1:2020، IEC 60204-1 (نسخهٔ پایهٔ ۲۰۱۶ و ارجاع به AMD1:2021)، IEC 61511-1:2016+AMD1:2017 و IEC 61850-7-410:2026 هستند. دامنهٔ دقیق هرکدام در خود درس پیوند شده است؛ این ارجاع‌ها تأیید انطباق نیستند.</p>
   <button class="gray" id="helpClose">بستن</button>
 </div></div>
 
 <div class="modal" id="tplModal"><div class="modal-box"><h3>📚 قالب‌ها</h3><div id="tplList"></div><hr><button class="gray" id="tplClose">بستن</button></div></div>
-<div class="modal" id="lessonModal"><div class="modal-box"><h3>🎓 درس‌ها</h3><div id="lessonList"></div><hr><button class="gray" id="lessonClose">بستن</button></div></div>
+<div class="modal" id="lessonModal"><div class="modal-box">
+  <h3>🎓 مسیرهای یادگیری و سناریوها</h3>
+  <div class="lesson-intro"><b>از مدار پایه تا سامانهٔ واقعی</b><p>سناریوها اجزای عملکردی و پرسش‌های آموزشی را نشان می‌دهند، نه نقشهٔ اجرایی. مقدارها، حفاظت‌ها و انتخاب تجهیزات باید برای هر پروژه جداگانه توسط متخصص واجدصلاحیت تعیین و بازبینی شوند.</p></div>
+  <input class="lesson-search" id="lessonSearch" type="search" placeholder="جست‌وجوی درس؛ مثل ساختمان، موتور، سد یا پمپ" aria-label="جست‌وجوی درس‌ها">
+  <div id="lessonList"></div>
+  <hr><button class="gray" id="lessonClose">بستن</button>
+</div></div>
+<div class="modal" id="mobileMoreModal"><div class="modal-box">
+  <h3>⋯ امکانات بیشتر</h3>
+  <p>برای خلوت‌ماندن نوار موبایل، این ابزارها در این فهرست قرار گرفته‌اند.</p>
+  <div class="mobile-more-grid">
+    <button class="gray" data-mobile-action="btnUndo">↶ واگرد</button>
+    <button class="gray" data-mobile-action="btnRedo">↷ ازنو</button>
+    <button class="gray" data-mobile-action="btnAch">🏆 دستاوردها</button>
+    <button class="gray" data-mobile-action="btnProfile">👤 پروفایل و پروژه‌ها</button>
+    <button class="gray" data-mobile-action="btnShare">🔗 ساخت پیوند</button>
+    <button class="gray" data-mobile-action="btnFullscreen">⛶ تمام‌صفحه</button>
+    <button class="gray" data-mobile-action="btnHelp">❓ راهنما</button>
+    <button class="gray" data-mobile-action="btnSettings">⚙️ تنظیمات</button>
+    <button class="gray" data-mobile-action="btnAdmin">🛠️ مدیریت محلی</button>
+  </div>
+  <hr><button class="gray" id="mobileMoreClose">بستن</button>
+</div></div>
 <div class="modal" id="cableCalcModal"><div class="modal-box">
   <h3>🔌 محاسبه‌گر کابل</h3>
   <div class="prop-row"><label>توان (W)</label><input id="ccPower" type="number" value="3000"></div>
@@ -714,11 +770,15 @@ function fitToScreen(){
   if(!comps.length){ view.zoom=1; view.panX=0; view.panY=0; applyView(); return; }
   var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   comps.forEach(function(c){ minX=Math.min(minX,c.x); minY=Math.min(minY,c.y); maxX=Math.max(maxX,c.x+c.def.w); maxY=Math.max(maxY,c.y+c.def.h); });
-  var pad=60, sw=scrollArea.clientWidth, sh=scrollArea.clientHeight;
+  var sw=scrollArea.clientWidth, sh=scrollArea.clientHeight;
+  if(sw < 80 || sh < 80){ requestAnimationFrame(fitToScreen); return; }
+  var mobile = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
+  var pad = mobile ? Math.max(32,Math.min(70,sw*0.09)) : 60;
   var bw=maxX-minX+pad*2, bh=maxY-minY+pad*2;
-  view.zoom = Math.min(sw/bw, sh/bh, 1.4);
+  var usableH = mobile ? Math.max(100,sh-76) : sh;
+  view.zoom = Math.max(0.22,Math.min((sw-pad*0.55)/bw,(usableH-pad*0.55)/bh,mobile?1:1.4));
   view.panX = (sw - (maxX-minX)*view.zoom)/2 - minX*view.zoom;
-  view.panY = (sh - (maxY-minY)*view.zoom)/2 - minY*view.zoom;
+  view.panY = (usableH - (maxY-minY)*view.zoom)/2 - minY*view.zoom + (mobile?18:0);
   applyView();
 }
 function resetView(){ view.zoom=1; view.panX=0; view.panY=0; applyView(); }
@@ -763,7 +823,7 @@ function buildPalette(){
         addComp(key, vc.x - c.w/2, vc.y - c.h/2);
         setStatus('اضافه شد: ' + c.name);
         unlock('first_comp'); addXP(1); soundClick();
-        $('palette').classList.remove('open');
+        closeMobileDrawers();
       };
       pal.appendChild(el);
     });
@@ -1270,14 +1330,54 @@ function loadTemplate(id){
 }
 
 var LESSONS = [
-  { id:'L1', lv:1, title:'روشن کردن لامپ', desc:'لامپ را با سوئیچ وصل کن', check:function(){ return { done: comps.some(function(x){ return x.def.isLoad==='lamp' && x.state.lit; }) }; } },
-  { id:'L2', lv:2, title:'راه‌پله', desc:'دو کلید تبدیل نصب کن', check:function(){ var n=0; comps.forEach(function(c){ if(c.def.conducts==='switch2way') n++; }); return { done: n>=2 }; } }
+  { id:'L1', lv:1, title:'مدار روشنایی پایه', category:'مبانی', desc:'منبع، حفاظت، کلید و مصرف‌کننده را در یک مدار ساده دنبال کن.', templateId:'t_lamp', outcomes:['مسیر فاز و نول را از هم تشخیص بده.','نقش کلید و وسیلهٔ حفاظتی را توضیح بده.'], blocks:['منبع آموزشی → حفاظت → کلید → چراغ → برگشت نول'], exercise:'در نقشهٔ تمرینی، مسیر فاز را دنبال کن و توضیح بده با بازشدن کلید چه تغییری رخ می‌دهد.', caution:'شبیه‌سازی، وضعیت سیم‌کشی یا حفاظت واقعی را تأیید نمی‌کند.', refs:['iec60364'], check:function(){ return { done: comps.some(function(x){ return x.def.isLoad==='lamp' && x.state.lit; }) }; }, quiz:{q:'در مدار روشنایی ساده، بازکردن کلید سری معمولاً چه می‌کند؟',options:['مسیر جریان بار را قطع می‌کند','ولتاژ منبع را زیاد می‌کند','جریان اتصال کوتاه ایجاد می‌کند'],answer:0,why:'کلیدِ سری با بازشدن، مسیر جریان بار را باز می‌کند؛ این توضیح جای بررسی نوع کلید/مدار واقعی نیست.'} },
+  { id:'L2', lv:2, title:'روشنایی راه‌پله از دو نقطه', category:'مبانی', desc:'منطق کلید تبدیل و کنترل یک چراغ از دو محل را مرور کن.', templateId:'t_2way', outcomes:['پایانهٔ مشترک و مسیرهای رابط را در نقشه پیدا کن.','حالت روشن/خاموش را با تغییر یکی از کلیدها تحلیل کن.'], blocks:['تغذیه → حفاظت → کلید تبدیل اول ⇄ رابط‌ها ⇄ کلید تبدیل دوم → چراغ'], exercise:'دو کلید تبدیل را در مدار تمرینی پیدا کن؛ وضعیت چراغ را پس از چند بار تغییر کلید توضیح بده.', caution:'تعداد مدارها، روش نصب و حفاظت ساختمان باید با ضوابط محل و نقشهٔ تأییدشده کنترل شود.', refs:['mabhas13','iec60364'], check:function(){ var n=0; comps.forEach(function(c){ if(c.def.conducts==='switch2way') n++; }); return { done: n>=2 }; }, quiz:{q:'در یک مدار تبدیل متعارف، هدف اصلی چیست؟',options:['کنترل چراغ از دو محل','تغییر فرکانس شبکه','جایگزینی وسیلهٔ حفاظتی'],answer:0,why:'مدار تبدیل برای کنترل روشنایی از دو محل به‌کار می‌رود؛ جزئیات اجرایی تابع نقشه و ضوابط پروژه است.'} },
+  { id:'S_APT10', lv:2, title:'ساختمان مسکونی ۱۰ واحدی', category:'ساختمان', desc:'تفکیک سرویس واحدها از بارهای مشترک و خدمات ساختمان را در سطح بلوکی یاد بگیر.', outcomes:['مسیر مفهومی ورودی/اندازه‌گیری تا تابلوهای واحدها را ترسیم کن.','بارهای اختصاصی واحد را از روشنایی مشاعات، آسانسور و پمپ‌ها جدا کن.','فهرست پرسش‌های لازم برای بار، حفاظت، اتصال زمین و برق پشتیبان را بساز.'], blocks:['شبکه/ورودی ساختمان → اندازه‌گیری و تابلو اصلی → رایزر/تابلوهای واحدها؛ شاخهٔ جداگانهٔ مشاعات → روشنایی، آسانسور، پمپ و بارهای خدماتی؛ سامانه‌های اضطراری فقط بر اساس نیاز و ضوابط پروژه'], exercise:'برای یک ساختمان فرضی ۱۰ واحدی، یک تک‌خطی بلوکی بکش؛ بارها را به «واحد»، «مشترک» و «نیازمند بررسی پشتیبان» دسته‌بندی کن. هیچ آمپراژ یا سطح مقطع حدسی وارد نکن.', caution:'تعداد واحد به‌تنهایی برای تعیین ظرفیت، کابل، کلید، رایزر یا الزام برق اضطراری کافی نیست. نوع سرویس، بار واقعی، شرایط نصب، حریق، آسانسور و مقررات محلی باید بررسی شوند.', refs:['mabhas13','iec60364'], quiz:{q:'کدام کار برای شروع مطالعهٔ برق ساختمان ۱۰ واحدی مناسب‌تر است؟',options:['تفکیک بار واحدها و بارهای مشترک و گردآوری دادهٔ پروژه','انتخاب فوری کابل از روی تعداد واحد','فرض‌کردن یک کلید و یک فیدر برای کل ساختمان'],answer:0,why:'ابتدا دامنه، بارها، خدمات مشترک و داده‌های واقعی پروژه مشخص می‌شوند؛ سایزبندی بدون اطلاعات و ضوابط قابل اتکا نیست.'} },
+  { id:'S_FACTORY', lv:2, title:'کارخانهٔ تولیدی عمومی', category:'صنعت', desc:'از ورودی و تابلوهای توزیع تا مراکز کنترل موتور و بارهای کمکی را در یک نمای بلوکی ببین.', outcomes:['بارهای موتوری، روشنایی و خدمات را گروه‌بندی کن.','مرز مدار قدرت و کنترل را بشناس.','برای هر موتور، پرسش‌های پلاک، روش راه‌اندازی، اضافه‌بار، اتصال کوتاه و توقف ایمن را فهرست کن.'], blocks:['ورودی و تابلو اصلی → تابلوهای فرعی/MCC → فیدر هر ماشین یا گروه بار؛ مدار فرمان/PLC ↔ کنتاکتور یا درایو؛ توقف اضطراری و اینترلاک‌ها در مسیر تحلیل خطر و طراحی ایمنی'], exercise:'برای یک نوار نقالهٔ فرضی، بلوک قدرت و فرمان را جدا رسم کن و محل بازخورد موتور، حفاظت و فرمان توقف را علامت بزن؛ سپس فهرست ورودی‌های لازم از سازندهٔ ماشین را بنویس.', caution:'یک «مدار کارخانه» واحد وجود ندارد. سطح ولتاژ، جریان اتصال کوتاه، هماهنگی حفاظتی، راه‌اندازی موتورها، هارمونیک، شرایط محیطی و ایمنی ماشین نیازمند داده و طراحی تخصصی است.', refs:['iec61439','iec60204'], quiz:{q:'IEC 60204-1 عمدتاً در کدام دامنه به کار می‌رود؟',options:['تجهیزات برقی ماشین‌ها','طراحی سازهٔ سد','انتخاب تعرفهٔ مصرف برق ساختمان'],answer:0,why:'دامنهٔ IEC 60204-1 تجهیزات برقی/الکترونیکی/برنامه‌پذیر ماشین‌ها را از نقطهٔ اتصال تغذیهٔ ماشین پوشش می‌دهد.'} },
+  { id:'S_PROCESS', lv:3, title:'کارخانهٔ فرایندی؛ پمپ، فن و نوار نقاله', category:'صنعت فرایندی', desc:'کنترل عادی فرایند را از عملکرد مستقلِ سامانه‌های ابزار دقیق ایمنی تفکیک کن.', outcomes:['لایهٔ کنترل عادی، هشدارها و اینترلاک‌های عملیاتی را دسته‌بندی کن.','بفهم چرا سامانهٔ ایمنی باید از تحلیل خطر و چرخهٔ عمر پیروی کند.','نیازهای برق پشتیبان، ارتباطات و حالت امن را به‌صورت پرسش ثبت کن.'], blocks:['تابلو/مغذی‌ها → محرک‌ها و بارها؛ حسگرها → PLC/DCS برای کنترل عادی؛ سامانهٔ ابزار دقیق ایمنی (SIS) به‌عنوان لایهٔ جداگانه بر اساس تحلیل خطر؛ اعلام وضعیت و برق پشتیبان طبق فلسفهٔ پروژه'], exercise:'برای سناریوی پمپ فرایندی، رویدادهای «کنترل عادی»، «هشدار» و «نیازمند ارزیابی ایمنی» را در سه ستون بنویس؛ خودت آستانه یا منطق trip تعیین نکن.', caution:'این تمرین SIL، منطق interlock یا طراحی SIS تولید نمی‌کند. تعیین سطح ایمنی، استقلال، آزمون دوره‌ای و طراحی/اعتبارسنجی باید طبق تحلیل خطر و تیم صلاحیت‌دار انجام شود.', refs:['iec60204','iec61511'], quiz:{q:'استاندارد IEC 61511-1 در این سناریو به کدام موضوع مربوط است؟',options:['چرخهٔ عمر سامانه‌های ابزار دقیق ایمنی در صنعت فرایندی','مدار روشنایی راه‌پله','ابعاد سازهٔ تابلو برق'],answer:0,why:'IEC 61511-1 الزامات مشخصات، طراحی، نصب، بهره‌برداری و نگهداری SIS در صنعت فرایندی را بیان می‌کند.'} },
+  { id:'S_DAM_SITE', lv:3, title:'ساختگاه سد؛ برق موقتِ مرحلهٔ ساخت', category:'ساختگاه', desc:'بارهای متغیر ساخت را فهرست کن و از مدار نیروگاهِ مرحلهٔ بهره‌برداری جدا نگه دار.', outcomes:['بارهای کارگاه مانند پمپ‌های آبکشی، بالابر/جرثقیل، روشنایی موقت، کارگاه تعمیر و بچینگ را دسته‌بندی کن.','تغییر فازهای ساخت، جابه‌جایی تجهیزات و شرایط محیطی را در برنامهٔ برق موقت لحاظ کن.','بین «بار حیاتی برای ایمنی/ادامهٔ کار» و «بار عادی» تفاوت بگذار.'], blocks:['منبع موقت/نقطهٔ تحویل → تابلوهای توزیع مرحله‌ای → فیدرهای کارگاه و ماشین‌آلات؛ روشنایی و پمپ‌های آبکشی؛ مسیرهای کابل حفاظت‌شده؛ کلیدزنی/جداسازی و بازرسیِ متناسب با محیط کار و طرح ایمنی سایت'], exercise:'یک فهرست بار مرحله‌ای بساز: محل، سازنده/پلاک، زمان بهره‌برداری، قابلیت جابه‌جایی، شرایط محیطی و پیامد قطع. سپس نقشهٔ بلوکی تغذیه را بدون درج سایز کابل یا تنظیم حفاظتی ترسیم کن.', caution:'این کارت طرح یا استانداردِ تأسیسات موقت کارگاهی ارائه نمی‌کند. برق موقت در سایت سد خطر بالایی دارد و نیازمند طراحی اختصاصی، هماهنگی کارفرما/بهره‌بردار و بازبینی متخصص بر اساس مقررات جاریِ کارگاه و محل است؛ منابع درس نیروگاه آبیِ بعدی مربوط به مرحلهٔ بهره‌برداری‌اند، نه این مرحله.', refs:[], quiz:{q:'چرا برق مرحلهٔ ساخت سد را باید جدا از نیروگاهِ در حال بهره‌برداری مطالعه کرد؟',options:['بارها، محل‌ها و شرایط محیطی در دورهٔ ساخت متغیرند','چون نیروگاه هیچ تجهیز برقی ندارد','چون یک مدار ثابت برای همهٔ مراحل کافی است'],answer:0,why:'مرحلهٔ ساخت بارهای موقت و متغیر دارد و به برنامه‌ریزی/بازبینی مستقل نیازمند است؛ این درس هیچ طرح اجرایی یا نسخهٔ استانداردی تعیین نمی‌کند.'} },
+  { id:'S_HYDRO', lv:3, title:'سد و نیروگاه برق‌آبی؛ مرحلهٔ بهره‌برداری', category:'نیروگاه', desc:'سامانه را به واحدهای تولید، خدمات کمکی، کنترل، پایش و ارتباطات تقسیم کن؛ نه به یک نقشهٔ سادهٔ واحد.', outcomes:['برق تولیدی را از برق خدمات داخلی نیروگاه تفکیک کن.','بارهای کمکی مانند زهکشی، خنک‌کاری/روغن‌کاری و عملگرهای دریچه را در فهرست وابستگی‌ها بیاور.','نیازهای کنترل، حفاظت، اندازه‌گیری، ارتباطات و تغذیهٔ DC/پشتیبان را به‌صورت بلوکی شناسایی کن.'], blocks:['ژنراتور و اتصال شبکه ↔ حفاظت/کنترل واحد؛ ورودی/دریچه و عملگرهای مکانیکی؛ باس خدمات داخلی AC و DC؛ پمپ‌های زهکشی/خنک‌کاری/روغن‌کاری؛ کنترل و پایش نیروگاه؛ ارتباط با مرکز کنترل؛ سامانه‌های اعلام/اطفای حریق و ایمنی بر اساس طراحی سایت'], exercise:'یک ماتریس «تجهیز ـ کارکرد ـ منبع عادی ـ نیاز به پشتیبان ـ پیامد قطع» برای ۸ بار کمکی فرضی بساز. منبع پشتیبان یا ظرفیت آن را حدس نزن.', caution:'IEC 61850-7-410:2026 در صفحهٔ IEC برای مدل اطلاعاتی/گره‌های منطقی و ارتباطات پایش و کنترل نیروگاه آبی است؛ این استاندارد به‌تنهایی نقشهٔ قدرت، حفاظت ژنراتور، طراحی سد یا تأیید ایمنی سایت نیست.', refs:['iec61850hydro','iec61439'], quiz:{q:'ارجاع IEC 61850-7-410:2026 در درس برق‌آبی به چه چیزی مربوط است؟',options:['مدل ارتباطی/گره‌های منطقی برای اتوماسیون و پایش نیروگاه','محاسبهٔ ابعاد بدنهٔ سد','انتخاب قطعی کابل ژنراتور'],answer:0,why:'صفحهٔ IEC دامنه را مدل گره‌های منطقی برای حوزهٔ نیروگاه‌های برق‌آبی و سامانهٔ اتوماسیون نیروگاه معرفی می‌کند؛ این مرجع جایگزین طراحی برق قدرت نیست.'} },
+  { id:'S_PUMP', lv:2, title:'ایستگاه پمپاژ آب؛ کارکرد نوبتی و هشدار', category:'تأسیسات', desc:'منطق کلی یک پمپ‌خانه را با تمرکز بر فرمان، بازخورد و شرایط خطا تحلیل کن.', outcomes:['ورودی سطح/فشار را از فرمان موتور و بازخورد کارکرد جدا کن.','توالی پمپ پیشرو/رزرو، خشک‌کارکردن و هشدار را به‌صورت نیازمندی ثبت کن.','تفاوت قطع اضطراری، توقف فرایندی و آلارم را توضیح بده.'], blocks:['منبع و تابلو → فیدر/راه‌انداز هر پمپ؛ حسگرهای سطح/فشار → کنترلر؛ فرمان پمپ ۱/۲ با تناوب یا رزرو؛ بازخورد کارکرد/خطا → آلارم محلی/دور؛ حفاظت و توقف مطابق تحلیل خطر و فرایند'], exercise:'نمودار حالت ساده‌ای برای «درخواست آب، روشن‌شدن پمپ، عدم دریافت بازخورد، انتقال به رزرو و اعلام خطا» ترسیم کن؛ مقدار آستانه و زمان تأخیر را باز بگذار تا از پروژه تعیین شوند.', caution:'منطق کنترل این کارت نمونهٔ آموزشی است؛ طراحی واقعی به منحنی پمپ، هیدرولیک، شرایط خشک‌کارکردن، راه‌انداز، حفاظت، دسترسی و الزامات محل وابسته است.', refs:['iec60204','iec61439'], quiz:{q:'برای تشخیص اینکه پمپ واقعاً راه افتاده، کدام نوع داده لازم است؟',options:['بازخورد وضعیت/خطای تجهیز در کنار فرمان','فقط فشردن دکمهٔ Start','فقط نام پمپ در نقشه'],answer:0,why:'در طراحی کنترلی، فرمان و بازخورد وضعیت دو مفهوم جدا هستند؛ نوع سیگنال و تشخیص خطا به تجهیزات و طراحی بستگی دارد.'} },
+  { id:'S_WAREHOUSE', lv:2, title:'کارگاه یا انبار صنعتی کوچک', category:'صنعت', desc:'بارهای روشنایی، پریز/تجهیزات، تهویه و یک ماشین کوچک را در چند گروه مستقل بررسی کن.', outcomes:['نیازهای بار را با ماهیت استفاده و ساعات کار مرتبط کن.','مسیرهای قدرت و کنترل ماشین را از توزیع روشنایی جدا کن.','موضوعات محیطی، دسترسی، توقف، نگهداری و توسعهٔ آتی را در چک‌لیست بیاور.'], blocks:['ورودی → تابلو توزیع؛ مدارهای روشنایی؛ مدارهای پریز/خدمات؛ فیدر ماشین و مدار کنترل؛ تهویه و بارهای پشتیبان فقط طبق نیاز واقعی و مقررات'], exercise:'یک نقشهٔ تک‌خطی بلوکی و فهرست مدارهای پیشنهادیِ مفهومی تهیه کن؛ برای هر شاخه هدف و دادهٔ لازم را بنویس، اما مقدار نامی تعیین نکن.', caution:'این مثال جایگزین محاسبهٔ بار، انتخاب وسیلهٔ حفاظتی، بررسی شرایط محیطی، افت ولتاژ، اتصال زمین و مجوزهای محلی نیست.', refs:['mabhas13','iec60364','iec60204'], quiz:{q:'کدام داده برای تعیین مدارهای یک کارگاه کوچک لازم‌تر است؟',options:['نوع و مشخصات بارها و شرایط بهره‌برداری','صرفاً مساحت کف','صرفاً تعداد چراغ‌ها'],answer:0,why:'ماهیت بار و شرایط واقعی بهره‌برداری ورودی لازم برای برنامه‌ریزی و طراحی تخصصی هستند؛ مساحت یا تعداد چراغ به‌تنهایی کافی نیست.'} }
 ];
+
+var STANDARD_REFS = {
+  mabhas13:{name:'مبحث ۱۳ مقررات ملی ساختمان ایران — ویرایش سوم ۱۳۹۵ (صفحهٔ رسمی دانلود)',url:'https://inbr.ir/wp-content/uploads/2023/07/mabhas13-95.pdf',scope:'ارجاع ملی برای تأسیسات برقی ساختمان؛ هنگام استفادهٔ واقعی، نسخهٔ ابلاغی و ضوابط روز مرجع صلاحیت‌دار را دوباره کنترل کنید.'},
+  iec60364:{name:'IEC 60364-1:2025 — اصول تأسیسات فشار ضعیف',url:'https://webstore.iec.ch/en/publication/63699',scope:'اصول پایه، ارزیابی ویژگی‌های عمومی و تعاریف تأسیسات فشار ضعیف؛ صفحهٔ IEC نسخهٔ ششمِ ۲۰۲۵ را معرفی می‌کند.'},
+  iec61439:{name:'IEC 61439-1:2020 — قواعد عمومی مجموعه‌های تابلو فشار ضعیف',url:'https://webstore.iec.ch/en/publication/32338',scope:'تعاریف، شرایط سرویس، ساخت، مشخصات فنی و راستی‌آزمایی مجموعه‌های تابلو؛ بخش مرتبط از خانوادهٔ 61439 نیز باید انتخاب شود.'},
+  iec60204:{name:'IEC 60204-1 — تجهیزات برقی ماشین‌ها',url:'https://webstore.iec.ch/en/publication/26037',scope:'صفحهٔ IEC نسخهٔ پایهٔ ۲۰۱۶ را نشان می‌دهد و نسخهٔ تجمیعی با AMD1:2021 را نیز پیوند می‌دهد؛ دامنه از نقطهٔ اتصال تغذیهٔ ماشین آغاز می‌شود.'},
+  iec61511:{name:'IEC 61511-1:2016 + AMD1:2017 — سامانه‌های ابزار دقیق ایمنی فرایندی',url:'https://webstore.iec.ch/en/publication/24241',scope:'الزامات چارچوب و چرخهٔ عمر برای مشخصات، طراحی، نصب، بهره‌برداری و نگهداری SIS در صنعت فرایندی.'},
+  iec61850hydro:{name:'IEC 61850-7-410:2026 — مدل ارتباطی نیروگاه آبی',url:'https://webstore.iec.ch/en/publication/67492',scope:'گره‌های منطقی و مدل اطلاعاتی برای حوزهٔ نیروگاه‌های برق‌آبی و سامانهٔ اتوماسیون/پایش/کنترل؛ نه طراحی مدار قدرت.'}
+};
+
+function renderLessonCards(){
+  var list = $('lessonList'); if(!list) return;
+  var html = '';
+  LESSONS.forEach(function(l, idx){
+    var isBasic = !!l.templateId;
+    html += '<details class="lesson-card" data-lesson-card="'+escHtml(l.id)+'" data-search="'+escHtml((l.title+' '+l.category+' '+l.desc).toLowerCase())+'"'+(idx===0?' open':'')+'>';
+    html += '<summary><span class="lesson-num">'+(idx+1)+'</span><span class="lesson-summary-copy"><strong>'+escHtml(l.title)+'</strong><small>'+escHtml(l.desc)+'</small></span><span class="lesson-badge">'+escHtml(l.category||'مبانی')+' · '+(isBasic?('سطح '+l.lv):'سناریوی آموزشی')+'</span></summary>';
+    html += '<div class="lesson-detail">';
+    if(l.outcomes && l.outcomes.length){ html += '<h4>هدف‌های یادگیری</h4><ul>'+l.outcomes.map(function(x){return '<li>'+escHtml(x)+'</li>';}).join('')+'</ul>'; }
+    if(l.blocks && l.blocks.length){ html += '<h4>بلوک عملکردیِ مفهومی</h4><div class="lesson-flow">'+l.blocks.map(escHtml).join('<br>')+'</div>'; }
+    if(l.exercise){ html += '<h4>تمرین پیشنهادی</h4><p>'+escHtml(l.exercise)+'</p>'; }
+    if(l.quiz){ html += '<div class="lesson-quiz"><div><b>'+escHtml(l.quiz.q)+'</b></div><select aria-label="پاسخ آزمونک '+escHtml(l.title)+'" data-lesson-answer="'+escHtml(l.id)+'"><option value="">پاسخ را انتخاب کن…</option>'+l.quiz.options.map(function(o,i){return '<option value="'+i+'">'+escHtml(o)+'</option>';}).join('')+'</select><button class="sm purple" data-lesson-quiz="'+escHtml(l.id)+'">بررسی پاسخ</button><div class="lesson-quiz-result" data-lesson-result="'+escHtml(l.id)+'" aria-live="polite"></div></div>'; }
+    html += '<div class="lesson-caution"><b>مرز ایمنی:</b> '+escHtml(l.caution||'این درس صرفاً آموزشی است و طراحی یا تأیید انطباق تولید نمی‌کند.')+'</div>';
+    if(l.refs && l.refs.length){ html += '<h4>مراجع رسمیِ مرتبط با دامنهٔ درس</h4><div class="lesson-refs">'+l.refs.map(function(id){var r=STANDARD_REFS[id];return r?'<a href="'+escHtml(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+escHtml(r.scope)+'">'+escHtml(r.name)+' ↗</a>':'';}).join('')+'</div>'; }
+    if(l.templateId){ html += '<p style="margin-top:12px"><button class="ok" data-start-lesson="'+escHtml(l.id)+'">شروع تمرین در کارگاه</button></p>'; }
+    else { html += '<p style="margin-top:12px"><button class="ok" data-start-lesson="'+escHtml(l.id)+'">ثبت درس فعال و ادامهٔ مطالعه</button></p>'; }
+    html += '</div></details>';
+  });
+  list.innerHTML = html;
+}
+
 function loadLesson(id){
   var l = null;
   for(var i=0;i<LESSONS.length;i++) if(LESSONS[i].id === id) l = LESSONS[i];
   if(!l) return;
-  activeLesson = l; clearAll(); log('درس: ' + l.title); toast('درس: ' + l.title + ' — ' + l.desc, '🎓'); pushHistory();
+  activeLesson = l;
+  if(l.templateId){ loadTemplate(l.templateId); }
+  else { setStatus('درس فعال: '+l.title); log('درس فعال شد: '+l.title+' — نقشهٔ فعلی بدون تغییر باقی ماند'); toast('درس سناریومحور فعال شد؛ نقشهٔ فعلی تغییر نکرد.','🎓'); }
 }
 function checkLesson(l){
   if(!l.check) return;
@@ -1637,6 +1737,17 @@ function applySettings(){
   buildPalette();
 }
 
+function closeMobileDrawers(){ setMobileDrawer(null,false); }
+function setMobileDrawer(id, open){
+  var palette = $('palette'), panel = $('rightPanel'), scrim = $('mobileScrim');
+  var palOpen = id==='palette' && open, panelOpen = id==='rightPanel' && open;
+  if(palette) palette.classList.toggle('open',palOpen);
+  if(panel) panel.classList.toggle('open',panelOpen);
+  if($('btnPalMobile')) $('btnPalMobile').setAttribute('aria-expanded',String(palOpen));
+  if($('btnRightMobile')) $('btnRightMobile').setAttribute('aria-expanded',String(panelOpen));
+  if(scrim) scrim.classList.toggle('on',palOpen||panelOpen);
+}
+
 /* ================= اتصال رویدادها ================= */
 function bindUI(){
   $('btnUndo').onclick = undo;
@@ -1769,18 +1880,24 @@ function bindUI(){
   };
   $('tplClose').onclick = function(){ closeModal('tplModal'); };
 
-  $('btnLessons').onclick = function(){
-    var h = '';
-    LESSONS.forEach(function(l){
-      h += '<div class="lesson-item" data-id="'+escHtml(l.id)+'"><div style="font-weight:bold">'+escHtml(l.title)+'</div><div style="font-size:10px;color:var(--muted)">'+escHtml(l.desc)+'</div></div>';
-    });
-    $('lessonList').innerHTML = h;
-    $('lessonList').onclick = function(e){
-      var el = e.target.closest ? e.target.closest('.lesson-item') : null;
-      if(!el) return;
-      loadLesson(el.dataset.id); closeModal('lessonModal');
-    };
-    openModal('lessonModal');
+  $('btnLessons').onclick = function(){ renderLessonCards(); $('lessonSearch').value=''; openModal('lessonModal'); };
+  $('lessonList').onclick = function(e){
+    var quizBtn = e.target.closest ? e.target.closest('button[data-lesson-quiz]') : null;
+    if(quizBtn){
+      var qid = quizBtn.dataset.lessonQuiz, qlesson = LESSONS.find(function(x){return x.id===qid;}), sel = $('lessonList').querySelector('[data-lesson-answer="'+qid+'"]'), out = $('lessonList').querySelector('[data-lesson-result="'+qid+'"]');
+      if(!qlesson || !qlesson.quiz || !sel || !out) return;
+      if(sel.value===''){ out.textContent='ابتدا یک پاسخ انتخاب کن.'; out.style.color='var(--warn)'; return; }
+      var correct = Number(sel.value) === qlesson.quiz.answer;
+      out.textContent = (correct?'درست است. ':'هنوز درست نیست. ') + qlesson.quiz.why;
+      out.style.color = correct ? 'var(--ok)' : 'var(--warn)';
+      return;
+    }
+    var startBtn = e.target.closest ? e.target.closest('button[data-start-lesson]') : null;
+    if(startBtn){ loadLesson(startBtn.dataset.startLesson); closeModal('lessonModal'); }
+  };
+  $('lessonSearch').oninput = function(){
+    var q = $('lessonSearch').value.trim().toLowerCase();
+    document.querySelectorAll('[data-lesson-card]').forEach(function(card){ card.hidden = q && card.dataset.search.indexOf(q)<0; });
   };
   $('lessonClose').onclick = function(){ closeModal('lessonModal'); };
 
@@ -1931,8 +2048,18 @@ function bindUI(){
   $('zoomReset').onclick = resetView;
 
   $('palSearch').oninput = function(e){ palFilter = e.target.value; buildPalette(); };
-  $('btnPalMobile').onclick = function(){ $('palette').classList.toggle('open'); };
-  $('btnRightMobile').onclick = function(){ $('rightPanel').classList.toggle('open'); };
+  $('btnPalMobile').onclick = function(){ setMobileDrawer('palette',!$('palette').classList.contains('open')); };
+  $('btnRightMobile').onclick = function(){ setMobileDrawer('rightPanel',!$('rightPanel').classList.contains('open')); };
+  $('mobileScrim').onclick = closeMobileDrawers;
+  $('btnMoreMobile').onclick = function(){ openModal('mobileMoreModal'); };
+  $('mobileMoreClose').onclick = function(){ closeModal('mobileMoreModal'); };
+  $('mobileMoreModal').addEventListener('click',function(e){
+    var action = e.target.closest ? e.target.closest('[data-mobile-action]') : null;
+    if(!action) return;
+    var target = $(action.dataset.mobileAction);
+    closeModal('mobileMoreModal');
+    if(target) setTimeout(function(){target.click();},0);
+  });
 
   $('aiSendBtn').onclick = function(){ var v = $('aiInput').value; $('aiInput').value = ''; aiAsk(v); };
   $('aiInput').onkeydown = function(e){ if(e.key === 'Enter') $('aiSendBtn').click(); };
@@ -1943,7 +2070,7 @@ function bindUI(){
 
   var modals = document.querySelectorAll('.modal');
   for(var mi=0; mi<modals.length; mi++){
-    (function(m){ m.onclick = function(e){ if(e.target === m) m.classList.remove('on'); }; })(modals[mi]);
+    (function(m){ m.addEventListener('click',function(e){ if(e.target === m) m.classList.remove('on'); }); })(modals[mi]);
   }
 }
 
@@ -2025,8 +2152,11 @@ function bootApp(){
       }
     }
 
+    setTimeout(function(){ fitToScreen(); },100);
+    setTimeout(function(){ if(document.visibilityState!=='hidden') fitToScreen(); },420);
+
     log('سیستم آماده است');
-    toast('برای دیدن قطعات در موبایل روی «🧰 قطعات» بزنید', '📱');
+    setStatus('برای شروع، یک قالب یا درس انتخاب کن؛ پنل قطعات و مشخصات از سربرگ باز می‌شوند.');
   }catch(err){
     var b = document.getElementById('errBanner');
     if(b){ b.style.display='block'; b.textContent = 'خطای راه‌اندازی: ' + err.message; }
