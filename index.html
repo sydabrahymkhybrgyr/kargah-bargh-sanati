@@ -2,8 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>کارگاه برق صنعتی</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="آزمایشگاه آموزشی برق صنعتی؛ طراحی مدار، سیم‌کشی و شبیه‌سازی آموزشی در مرورگر، بدون نصب.">
+<title>کارگاه برق | آزمایشگاه آموزشی مدارهای صنعتی</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f172a'/><text x='50' y='70' font-size='62' text-anchor='middle' fill='%23f59e0b'>⚡</text></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -108,6 +110,103 @@ hr{border:none;border-top:1px solid var(--border);margin:10px 0}
   .mobile-toggle{display:inline-block}
 }
 </style>
+
+<style id="vnext-design">
+:root{
+  --bg:#07111f;--panel:#0d1a2a;--panel2:#14243a;--border:#22364d;
+  --text:#e7eef8;--muted:#9aacbf;--accent:#38bdf8;--ok:#22c55e;
+  --warn:#f97316;--grid:#1a2a3e;--shadow:0 14px 40px rgba(0,0,0,.28);
+  --radius:16px;--focus:#fbbf24
+}
+body.light{
+  --bg:#edf3f8;--panel:#fff;--panel2:#f2f6fa;--border:#d2dee9;
+  --text:#112033;--muted:#52677e;--accent:#087ea4;--ok:#16834a;
+  --warn:#c2410c;--grid:#d9e3ed;--shadow:0 12px 32px rgba(25,49,73,.10)
+}
+html{color-scheme:dark}
+body.light{color-scheme:light}
+body{font-family:Inter,"Vazirmatn","Segoe UI",Tahoma,sans-serif;font-size:13px;letter-spacing:0;min-height:100dvh;background:radial-gradient(ellipse at 50% -25%,rgba(56,189,248,.13),transparent 55%),var(--bg)}
+header{min-height:66px;padding:9px 16px;gap:8px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:200}
+.brand{gap:11px;font-size:14px;min-width:190px}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#08111d;background:linear-gradient(145deg,#fde68a,#f59e0b);font-size:20px;box-shadow:0 7px 18px rgba(245,158,11,.2)}
+.brand-copy{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.brand-copy b{font-size:14px;letter-spacing:-.2px}
+.brand-copy small{font-size:10px;color:var(--muted);font-weight:500}
+.hbtn{min-height:38px;padding:7px 10px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border);font-size:12px;transition:transform .15s,border-color .15s,background .15s}
+.hbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.xpbadge{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(56,189,248,.05));border:1px solid rgba(56,189,248,.28);padding:7px 11px;border-radius:999px;font-size:11px;color:var(--text)}
+#app{grid-template-columns:minmax(230px,275px) minmax(0,1fr) minmax(285px,340px);gap:12px;padding:12px 14px 14px;min-height:0}
+#palette,#rightPanel{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);overflow-y:auto}
+#palette{padding:14px;border-left:1px solid var(--border)}
+#rightPanel{border-right:1px solid var(--border);display:flex;flex-direction:column}
+#workspace{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{gap:7px;padding:10px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.toolbar button{flex:0 0 auto;min-height:36px;padding:8px 11px;border-radius:10px;font-size:11px;white-space:nowrap}
+button{min-height:34px;padding:8px 12px;border-radius:9px;font-size:12px;transition:filter .15s,transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.1)}
+button:active{transform:translateY(0)}
+button:focus-visible,.hbtn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.pal-item:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.gray,.hbtn{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.pal-search,.prop-row input,.prop-row select,.set-row select,.set-row input,.ai-input input{min-height:39px;border-radius:10px;padding:9px 11px;font-size:12px}
+.pal-item{min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;transition:background .15s,border-color .15s,transform .15s}
+.pal-item:hover,.tpl-item:hover,.lesson-item:hover{transform:translateY(-1px);background:var(--panel2);border-color:var(--accent)}
+h4{font-size:11px;letter-spacing:.1px;margin:16px 0 7px;color:var(--muted)}
+.tabs{padding:7px 7px 0;gap:5px;border-bottom:1px solid var(--border)}
+.tab{min-height:41px;padding:10px 8px;border-radius:10px 10px 0 0;font-size:11px;color:var(--muted)}
+.tab.active{color:var(--accent);background:var(--panel2);border-bottom-color:var(--accent)}
+.tab-body{padding:14px;scrollbar-width:thin}
+.panel-title{font-size:11px;padding:7px 0;margin:8px 0;border-bottom:1px solid var(--border)}
+.bom-table{font-size:11px}.bom-table th,.bom-table td{padding:7px 6px}
+.prop-row{margin-bottom:10px}.prop-row label{font-size:11px;margin-bottom:5px}
+.status-bar{padding:7px 12px;font-size:10px;border-top:1px solid var(--border);background:var(--panel2)}
+#scrollArea{background:var(--bg)}
+#canvasWrap{background:radial-gradient(circle,var(--grid) 1.2px,transparent 1.2px) 0 0/22px 22px}
+.comp{border-radius:9px;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.comp.selected{box-shadow:0 0 0 3px rgba(56,189,248,.28),0 12px 28px rgba(0,0,0,.25)}
+.terminal{width:16px;height:16px;border-width:2px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+#zoomControls{bottom:14px;left:14px;padding:6px;border-radius:12px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+#zoomControls button{width:34px;height:34px;border-radius:9px}
+#autosaveInfo{bottom:14px;right:14px;padding:6px 10px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.modal{backdrop-filter:blur(7px);padding:16px}
+.modal-box{padding:22px;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.38);font-size:13px}
+.modal-box h3{font-size:17px;margin-bottom:14px}
+.modal-box p{font-size:12px;line-height:1.85}
+.tpl-item,.lesson-item,.prof-proj{padding:12px;border-radius:12px;margin-bottom:8px;background:color-mix(in srgb,var(--panel2) 65%,transparent)}
+.ach-item{padding:11px;border-radius:12px}
+.log{font-size:10px;border:1px solid var(--border);line-height:1.7}
+#toasts{bottom:20px;z-index:3000}.toast{font-size:12px;border-radius:14px;padding:10px 16px;background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+#sdBadge{top:12px;right:12px;border-radius:12px;box-shadow:var(--shadow)}
+.ai-msg{font-size:12px;border:1px solid var(--border)}
+.mobile-toggle{display:none}
+@media(max-width:1120px){#app{grid-template-columns:220px minmax(0,1fr) 280px;gap:9px;padding:9px}header{padding-inline:10px}.brand{min-width:160px}}
+@media(max-width:820px){
+  body{height:100dvh;min-height:100dvh;overflow:hidden}
+  header{min-height:58px;padding:7px 9px;gap:5px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  header::-webkit-scrollbar{display:none}
+  .brand{min-width:140px;gap:7px}.brand-mark{width:34px;height:34px}.brand-copy b{font-size:12px}.brand-copy small{font-size:9px}
+  .hbtn{min-height:36px;padding:6px 8px;flex:0 0 auto}.xpbadge{flex:0 0 auto;font-size:10px;padding:6px 8px}
+  #app{grid-template-columns:minmax(0,1fr);gap:0;padding:0}
+  #palette,#rightPanel{position:fixed;top:64px;bottom:8px;width:min(88vw,360px);z-index:500;box-shadow:0 20px 70px rgba(0,0,0,.5);border-radius:16px;transition:transform .22s ease}
+  #palette{right:8px;transform:translateX(calc(100% + 20px));border:1px solid var(--border);padding:14px}
+  #palette.open{transform:translateX(0)}
+  #rightPanel{left:8px;right:auto;transform:translateX(calc(-100% - 20px));border:1px solid var(--border)}
+  #rightPanel.open{transform:translateX(0)}
+  #workspace{margin:8px;border-radius:14px}
+  .toolbar{padding:8px;gap:6px}.toolbar button{padding:8px 10px}
+  .mobile-toggle{display:inline-block}
+  .status-bar{font-size:9px}
+  #zoomControls{bottom:10px;left:10px}#zoomControls button{width:32px;height:32px}
+  #autosaveInfo{bottom:12px;right:10px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal{padding:10px}.modal-box{width:100%;max-width:650px;max-height:90dvh;padding:18px}
+}
+@media(max-width:420px){.brand{min-width:126px}.brand-copy small{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xpbadge{display:none}.toolbar button{font-size:10px;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<style id="vnext-print">
+@media print{body{height:auto;overflow:visible;background:#fff;color:#111}header,#palette,#rightPanel,.toolbar,#zoomControls,#autosaveInfo,.status-bar{display:none!important}#app,#workspace,#scrollArea,#canvasWrap{display:block!important;position:static!important;overflow:visible!important;transform:none!important;width:auto!important;height:auto!important;border:0!important;box-shadow:none!important}}
+</style>
+
 </head>
 <body>
 <div id="errBanner"></div>
@@ -119,36 +218,38 @@ window.onerror = function(msg, src, line, col){
 </script>
 
 <header>
-  <div class="brand"><span class="bolt">⚡</span> کارگاه برق صنعتی</div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">⚡</span><span class="brand-copy"><b>کارگاه برق</b><small>آزمایشگاه آموزشی مدارهای صنعتی</small></span></div>
   <div class="spacer"></div>
   <div class="xpbadge" id="xpText">0 XP</div>
-  <button class="hbtn" id="btnUndo">↶</button>
-  <button class="hbtn" id="btnRedo">↷</button>
-  <button class="hbtn" id="btnAch">🏆 <span id="achCount">0/0</span></button>
-  <button class="hbtn" id="btnProfile">👤</button>
-  <button class="hbtn" id="btnShare">🔗</button>
-  <button class="hbtn" id="btnFullscreen">⛶</button>
-  <button class="hbtn" id="btnHelp">❓</button>
-  <button class="hbtn" id="btnSettings">⚙️</button>
+  <button class="hbtn" id="btnUndo" title="واگرد · Ctrl+Z" aria-label="واگرد · Ctrl+Z">↶</button>
+  <button class="hbtn" id="btnRedo" title="ازنو · Ctrl+Y" aria-label="ازنو · Ctrl+Y">↷</button>
+  <button class="hbtn" id="btnAch" title="دستاوردها" aria-label="دستاوردها">🏆 <span id="achCount">0/0</span></button>
+  <button class="hbtn" id="btnProfile" title="پروفایل و پروژه‌ها" aria-label="پروفایل و پروژه‌ها">👤</button>
+  <button class="hbtn" id="btnShare" title="ساخت پیوند اشتراک" aria-label="ساخت پیوند اشتراک">🔗</button>
+  <button class="hbtn" id="btnFullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه">⛶</button>
+  <button class="hbtn" id="btnHelp" title="راهنما و میانبرها" aria-label="راهنما و میانبرها">❓</button>
+  <button class="hbtn" id="btnSettings" title="تنظیمات" aria-label="تنظیمات">⚙️</button>
   <button class="hbtn" id="btnAdmin">🛠️</button>
   <button class="hbtn mobile-toggle" id="btnPalMobile">🧰 قطعات</button>
   <button class="hbtn mobile-toggle" id="btnRightMobile">📋 پنل</button>
 </header>
 
 <div id="app">
-  <aside id="palette">
+  <aside id="palette" aria-label="کتابخانهٔ قطعات">
     <input class="pal-search" id="palSearch" placeholder="🔍 جستجو...">
     <div id="palList"></div>
   </aside>
-  <main id="workspace">
+  <main id="workspace" aria-label="فضای طراحی مدار">
     <div class="toolbar">
       <button class="purple" id="btnTemplates">📚 قالب‌ها</button>
-      <button class="purple" id="btnLessons">🎓 درس‌ها</button>
-      <button class="ok" id="btnCableCalc">🔌 محاسبه‌گر</button>
+      <button class="purple" id="btnLessons" title="تمرین‌های هدایت‌شده">🎓 درس‌ها</button>
+      <button class="ok" id="btnCableCalc" title="تخمین آموزشی؛ برای طراحی واقعی کافی نیست">🔌 تخمین آموزشی</button>
       <button class="gray" id="btnSaveLib">💾 کتابخانه</button>
       <button class="gray" id="exportPngBtn">🖼️ PNG</button>
       <button class="gray" id="exportSvgBtn">📐 SVG</button>
       <button class="gray" id="exportPdfBtn">📄 PDF</button>
+      <button class="gray" id="exportBomBtn" title="دریافت فهرست قطعات به CSV">📊 فهرست CSV</button>
+      <button class="gray" id="btnQuickCheck" title="مرور سریع آموزشی؛ نه بررسی ایمنی">🔎 مرور مدار</button>
       <button class="gray" id="saveBtn">📥 فایل</button>
       <button class="gray" id="loadBtn">📂 بازکردن</button>
       <button class="warn" id="clearBtn">🗑️ پاک</button>
@@ -165,7 +266,7 @@ window.onerror = function(msg, src, line, col){
     <div id="sdBadge"><b>⭐ ستاره-مثلث:</b> <span id="sdState">—</span></div>
     <div class="status-bar" id="statusBar">آماده</div>
   </main>
-  <aside id="rightPanel">
+  <aside id="rightPanel" aria-label="اطلاعات و خصوصیات پروژه">
     <div class="tabs">
       <div class="tab active" data-tab="bom">📋 BOM</div>
       <div class="tab" data-tab="props">⚙️ خصوصیات</div>
@@ -177,7 +278,7 @@ window.onerror = function(msg, src, line, col){
       <div class="prop-row"><label>نام پروژه</label><input id="tbProject" value="پروژه جدید"></div>
       <div class="prop-row"><label>طراح</label><input id="tbDesigner" value="—"></div>
       <div class="prop-row"><label>تاریخ</label><input id="tbDate"></div>
-      <div class="prop-row"><label>استاندارد</label><input id="tbStd" value="IEC 60204-1"></div>
+      <div class="prop-row"><label>مرجع / استاندارد (اختیاری)</label><input id="tbStd" value="" placeholder="فقط در صورت تعیین، وارد کنید"></div>
       <div class="log" id="log">—</div>
     </div>
     <div class="tab-body" id="tabProps" style="display:none"><div id="propArea"></div></div>
@@ -270,10 +371,12 @@ window.onerror = function(msg, src, line, col){
 <div class="modal" id="achModal"><div class="modal-box"><h3>🏆 دستاوردها</h3><div id="achList"></div><hr><button class="gray" id="achClose">بستن</button></div></div>
 <div class="modal" id="helpModal"><div class="modal-box">
   <h3>❓ راهنما</h3>
-  <p>روی موبایل برای دیدن قطعات روی «🧰 قطعات» و برای پنل روی «📋 پنل» بزنید.</p>
-  <p>سیم‌کشی: روی ترمینال اول کلیک (نارنجی می‌شود) و بعد ترمینال دوم.</p>
-  <p>روی کلیدها (SW1، MCB، سلکتور، کلید تبدیل) کلیک کنید تا وضعیت عوض شود.</p>
-  <p><b>🔗 اشتراک لینکی:</b> payload اشتراک (رشتهٔ Base64 داخل hash) حداکثر ۶۰٬۰۰۰ نویسه ظرفیت دارد. طول کل URL کمی بیشتر است چون دامنه و مسیر برنامه هم اضافه می‌شود. برای پروژه‌های بزرگ‌تر از این سقف، از «📥 فایل» خروجی JSON بگیرید.</p>
+  <p>این نسخه یک آزمایشگاه آموزشی مستقل برای تمرین رسم، سیم‌کشی و منطق پایهٔ مدار است؛ نتیجهٔ شبیه‌سازی جایگزین بازبینی مهندس برق، حفاظت فیزیکی یا آزمون روی تجهیز واقعی نیست.</p>
+  <p>قطعات را از کتابخانه انتخاب کنید. برای سیم‌کشی، ترمینال اول و سپس ترمینال دوم را بزنید. قطعهٔ انتخاب‌شده را با Delete پاک کنید؛ برای جابه‌جایی آن را بکشید. با چرخ ماوس بزرگ‌نمایی کنید.</p>
+  <p>میانبرها: Ctrl+Z واگرد، Ctrl+Y ازنو، Ctrl+S ذخیرهٔ JSON، Ctrl+O بازکردن فایل، Ctrl+0 جا دادن نقشه در صفحه و Esc بستن پنجره.</p>
+  <p>دادهٔ پروژه و تنظیمات در مرورگر شما ذخیره می‌شود و حساب کاربری/همگام‌سازی ابری وجود ندارد. اگر در بخش مدل‌های AI کلید API وارد کنید، کلید در فضای ذخیره‌سازی همین مرورگر نگه‌داری و درخواست مستقیماً از مرورگر به سرویس‌دهنده ارسال می‌شود؛ برای دادهٔ محرمانه از آن استفاده نکنید.</p>
+  <p><b>محاسبه‌گر کابل صرفاً تخمین آموزشی است.</b> جدول آمپاسیتی آن تأیید استانداردی نشده و برای انتخاب کابل، کلید یا طراحی واقعی قابل استناد نیست.</p>
+  <p><b>اشتراک لینکی:</b> payload (رشتهٔ Base64 داخل hash) حداکثر ۶۰٬۰۰۰ نویسه است؛ برای پروژهٔ بزرگ‌تر از «📥 فایل» خروجی JSON بگیرید.</p>
   <button class="gray" id="helpClose">بستن</button>
 </div></div>
 
@@ -451,13 +554,13 @@ var C = {
   B2:mkC('فتوسل','B2',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
   SN:mkC('سنسور مجاورتی','SN',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',3),
   PIR:mkC('سنسور حرکتی','B1',90,60,'switch',[{id:'a',x:8,y:30},{id:'b',x:82,y:30}],'control',2),
-  KM1:{cat:'contactor',lv:1,name:'ببین کنتاکتور',tag:'KM1',w:100,h:60,isCoil:true,terminals:[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],svg:function(s){
+  KM1:{cat:'contactor',lv:1,name:'کنتاکتور',tag:'KM1',w:100,h:60,isCoil:true,terminals:[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],svg:function(s){
     return '<rect x="15" y="15" width="70" height="30" fill="none" stroke="'+(s.energized?'#22c55e':'#94a3b8')+'" stroke-width="2"/><text x="50" y="35" text-anchor="middle" fill="'+(s.energized?'#22c55e':'#94a3b8')+'" font-size="11" font-weight="bold">'+(s.energized?'⚡':'A1-A2')+'</text>';
   }},
   K_MAIN:mkC('کنتاکت اصلی','KM1.1',90,45,'auxNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',2,null,{refTag:'KM1'}),
   K_AUXNO:mkC('کنتاکت کمکی NO','KM1.2',90,45,'auxNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',1,null,{refTag:'KM1'}),
   K_AUXNC:mkC('کنتاکت کمکی NC','KM1.3',90,45,'auxNC',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',2,null,{refTag:'KM1'}),
-  KT:mkC('ببین تایمر','KT1',100,60,'always',[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],'contactor',3,null,{isCoil:true,isTimer:true,delayMs:1500}),
+  KT:mkC('تایمر','KT1',100,60,'always',[{id:'a1',x:8,y:30},{id:'a2',x:92,y:30}],'contactor',3,null,{isCoil:true,isTimer:true,delayMs:1500}),
   KT_NO:mkC('کنتاکت تایمر NO','KT1.1',90,45,'timerNO',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
   KT_NC:mkC('کنتاکت تایمر NC','KT1.2',90,45,'timerNC',[{id:'a',x:8,y:22},{id:'b',x:82,y:22}],'contactor',3,null,{refTag:'KT1'}),
   M1:mkC('موتور ۳فاز','M1',110,90,'always',[{id:'u',x:20,y:10},{id:'v',x:55,y:10},{id:'w',x:90,y:10}],'load',2,'motor3p'),
@@ -772,6 +875,18 @@ document.addEventListener('keydown', function(e){
   if(e.ctrlKey && e.key === '0'){ e.preventDefault(); fitToScreen(); }
 });
 document.addEventListener('keyup', function(e){ if(e.code === 'Space') spaceDown = false; });
+document.addEventListener('keydown', function(e){
+  var tag = document.activeElement && document.activeElement.tagName;
+  var editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable);
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.modal.on').forEach(function(m){ m.classList.remove('on'); });
+    $('palette').classList.remove('open'); $('rightPanel').classList.remove('open');
+  }
+  if(editing || !e.ctrlKey) return;
+  var k = e.key.toLowerCase();
+  if(k === 's'){ e.preventDefault(); $('saveBtn').click(); }
+  if(k === 'o'){ e.preventDefault(); $('loadBtn').click(); }
+});
 
 document.addEventListener('pointermove', function(e){
   if(drag){
@@ -1069,7 +1184,12 @@ function renderProps(){
 }
 function switchTab(name){
   var tabs = document.querySelectorAll('.tab');
-  for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle('active', tabs[i].dataset.tab === name); }
+  for(var i=0;i<tabs.length;i++){
+    var active = tabs[i].dataset.tab === name;
+    tabs[i].classList.toggle('active', active);
+    tabs[i].setAttribute('aria-selected', String(active));
+    tabs[i].setAttribute('tabindex', active ? '0' : '-1');
+  }
   var b = $('tabBom'), pr = $('tabProps'), ai = $('tabAi');
   if(b) b.style.display = (name==='bom') ? 'block' : 'none';
   if(pr) pr.style.display = (name==='props') ? 'block' : 'none';
@@ -1077,7 +1197,10 @@ function switchTab(name){
 }
 var tabEls = document.querySelectorAll('.tab');
 for(var ti2=0; ti2<tabEls.length; ti2++){
-  (function(el){ el.onclick = function(){ switchTab(el.dataset.tab); }; })(tabEls[ti2]);
+  (function(el){
+    el.onclick = function(){ switchTab(el.dataset.tab); };
+    el.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); switchTab(el.dataset.tab); } };
+  })(tabEls[ti2]);
 }
 
 /* ================= پاک‌سازی و قالب‌ها ================= */
@@ -1376,6 +1499,7 @@ function circuitContext(){
 }
 function analyzeCircuit(){
   var issues = [];
+  if(!comps.length) return ['نقشه خالی است.'];
   var hasSrc = comps.some(function(c){ return c.def.source; });
   var hasLoad = comps.some(function(c){ return c.def.isLoad || c.def.isCoil; });
   var hasProt = comps.some(function(c){ return c.def.cat === 'prot'; });
@@ -1478,8 +1602,8 @@ function buildExportSVG(){
   s += '<text x="'+(W-30)+'" y="'+(ty+15)+'" fill="#000" font-size="16" font-weight="bold" text-anchor="end">'+escXml(tb.project)+'</text>';
   s += '<text x="'+(W-30)+'" y="'+(ty+45)+'" fill="#333" font-size="12" text-anchor="end">طراح: '+escXml(tb.designer)+'</text>';
   s += '<text x="'+(W-30)+'" y="'+(ty+70)+'" fill="#333" font-size="12" text-anchor="end">تاریخ: '+escXml(tb.date)+'</text>';
-  s += '<text x="'+(W-30)+'" y="'+(ty+95)+'" fill="#333" font-size="12" text-anchor="end">استاندارد: '+escXml(tb.std)+'</text>';
-  s += '<text x="30" y="'+(ty+15)+'" fill="#333" font-size="13" font-weight="bold">کارگاه برق صنعتی</text>';
+  if(tb.std && tb.std.trim()) s += '<text x="'+(W-30)+'" y="'+(ty+95)+'" fill="#333" font-size="12" text-anchor="end">مرجع: '+escXml(tb.std)+'</text>';
+  s += '<text x="30" y="'+(ty+15)+'" fill="#333" font-size="13" font-weight="bold">کارگاه برق</text>';
   s += '<text x="30" y="'+(ty+45)+'" fill="#333" font-size="11">قطعات: '+comps.length+' — سیم‌ها: '+wires.length+'</text>';
   s += '</svg>';
   return s;
@@ -1517,6 +1641,26 @@ function applySettings(){
 function bindUI(){
   $('btnUndo').onclick = undo;
   $('btnRedo').onclick = redo;
+  ['tbProject','tbDesigner','tbDate','tbStd'].forEach(function(id){
+    $(id).addEventListener('input', function(){ scheduleSave(); });
+  });
+  $('exportBomBtn').onclick = function(){
+    var grouped = Object.create(null);
+    comps.forEach(function(c){
+      var row = grouped[c.def.name] || (grouped[c.def.name] = {count:0,tags:[]});
+      row.count++; row.tags.push(c.tag);
+    });
+    var csvCell = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; };
+    var rows = [['نام قطعه','تعداد','برچسب‌ها']];
+    Object.keys(grouped).sort().forEach(function(name){ rows.push([name,grouped[name].count,grouped[name].tags.join('، ')]); });
+    downloadBlob(new Blob(['\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')], {type:'text/csv;charset=utf-8'}), 'kargah-bom-'+Date.now()+'.csv');
+    toast('فهرست قطعات CSV آماده شد','📊');
+  };
+  $('btnQuickCheck').onclick = function(){
+    var findings = analyzeCircuit();
+    var message = findings.length ? 'مرور آموزشی: ' + findings.join('؛ ') : 'مرور سریع انجام شد؛ مورد پایه‌ای برای گزارش پیدا نشد.';
+    toast(message, findings.length ? '🔎' : '✅'); log(message);
+  };
 
   $('btnSettings').onclick = function(){
     $('setTheme').value = settings.theme;
@@ -1755,11 +1899,12 @@ function bindUI(){
   $('btnCableCalc').onclick = function(){ openModal('cableCalcModal'); };
   $('ccClose').onclick = function(){ closeModal('cableCalcModal'); };
   $('ccCalc').onclick = function(){
-    var P = parseFloat($('ccPower').value)||0, V = parseFloat($('ccVoltage').value)||220, PF = parseFloat($('ccPF').value)||0.85, ph = parseInt($('ccPhase').value,10)||1;
-    if(P <= 0){ $('ccResult').innerHTML = 'توان را وارد کن'; return; }
-    var pfClamped = false;
-    if(PF < 0.1){ PF = 0.1; pfClamped = true; }
-    if(PF > 1.0){ PF = 1.0; pfClamped = true; }
+    var P = Number($('ccPower').value), V = Number($('ccVoltage').value), PF = Number($('ccPF').value), ph = parseInt($('ccPhase').value,10);
+    var result = $('ccResult');
+    if(!Number.isFinite(P) || P <= 0){ result.textContent = 'توان باید عددی بزرگ‌تر از صفر باشد.'; $('ccPower').focus(); return; }
+    if(!Number.isFinite(V) || V <= 0){ result.textContent = 'ولتاژ معتبر وارد کنید.'; $('ccVoltage').focus(); return; }
+    if(!Number.isFinite(PF) || PF < 0.1 || PF > 1){ result.textContent = 'ضریب توان باید در بازهٔ ۰٫۱ تا ۱ باشد؛ مقدار را اصلاح کنید.'; $('ccPF').focus(); return; }
+    if(ph !== 1 && ph !== 3){ result.textContent = 'تعداد فاز معتبر نیست.'; return; }
     var I = ph === 1 ? P/(V*PF) : P/(Math.sqrt(3)*V*PF);
     I = I * 1.25;
     var breakers = [6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630];
@@ -1768,11 +1913,7 @@ function bindUI(){
     var wiresA = [{s:1.5,a:14},{s:2.5,a:20},{s:4,a:27},{s:6,a:34},{s:10,a:46},{s:16,a:61},{s:25,a:80},{s:35,a:99},{s:50,a:119}];
     var wsize = 50;
     for(var j=0;j<wiresA.length;j++){ if(wiresA[j].a >= br){ wsize = wiresA[j].s; break; } }
-    var out = '';
-    if(pfClamped) out += '<div style="color:#f59e0b;margin-bottom:6px">⚠️ ضریب توان باید ۰٫۱ تا ۱ باشد — مقدار ' + PF.toFixed(2) + ' استفاده شد.</div>';
-    out += 'جریان: <b>'+I.toFixed(1)+' A</b><br>کلید پیشنهادی: <b>'+br+' A</b><br>نمره سیم: <b>'+wsize+' mm²</b>';
-    out += '<div style="font-size:9px;color:var(--muted);margin-top:8px">⚠️ تخمین آموزشی — جدول آمپاسیتی این برنامه تأییدنشده بر اساس استاندارد است. برای طراحی واقعی از مبحث ۱۳ یا IEC 60364-5-52 استفاده کن.</div>';
-    $('ccResult').innerHTML = out;
+    result.textContent = 'جریان محاسباتی: ' + I.toFixed(1) + ' A  |  اندازهٔ کلیدِ صرفاً تخمینی: ' + br + ' A  |  سطح مقطعِ صرفاً تخمینی: ' + wsize + ' mm². این خروجی طراحی مهندسی نیست؛ روش نصب، طول مسیر، دما، افت ولتاژ، جنس هادی، حفاظت و مقررات محل در آن لحاظ نشده است.';
     unlock('cable_calc'); addXP(5); soundDing();
   };
 
@@ -1810,6 +1951,19 @@ function bindUI(){
 function bootApp(){
   try{
     applySettings();
+    document.querySelectorAll('.modal-box').forEach(function(box, i){
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+      var heading = box.querySelector('h3');
+      if(heading){ if(!heading.id) heading.id = 'dialog-title-' + i; box.setAttribute('aria-labelledby', heading.id); }
+    });
+    var tabList = document.querySelector('.tabs');
+    if(tabList){ tabList.setAttribute('role','tablist'); tabList.setAttribute('aria-label','پنل پروژه'); }
+    document.querySelectorAll('.tab').forEach(function(tab){
+      tab.setAttribute('role','tab');
+      tab.setAttribute('aria-selected', String(tab.classList.contains('active')));
+      tab.setAttribute('tabindex', tab.classList.contains('active') ? '0' : '-1');
+    });
+    ['tabBom','tabProps','tabAi'].forEach(function(id){ var panel = $(id); if(panel) panel.setAttribute('role','tabpanel'); });
     updHeader();
     $('tbDate').value = new Date().toLocaleDateString('fa-IR');
     bindUI();
